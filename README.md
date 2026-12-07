@@ -106,7 +106,6 @@ This works only when the full dataset is already in Neo4j.
 | `static/js/app.js` | Search, graph rendering, relationship table, finder, inheritors and birth audit |
 | `static/css/style.css` | Styling (dark violet theme) |
 | `districts.json`, `names.json` | District weights and codes, and religion-specific name pools for the generator |
-| `graphify-out/` | A knowledge-graph map of the codebase, made with graphify |
 
 ## Data model
 

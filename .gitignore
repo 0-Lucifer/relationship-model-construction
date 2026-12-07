@@ -17,7 +17,9 @@ venv/
 env/
 .env
 New paper and ref.docx
-references.bib
+
+# Local graphify knowledge graph (built from code and thesis docs)
+graphify-out/
 
 # Claude Code personal settings
 .claude/settings.local.json
