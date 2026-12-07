@@ -1,0 +1,12 @@
+{
+  "seconds": 15.7,
+  "edge_rows": 20323868,
+  "edge_i_rows": 20323868,
+  "sizes": {
+    "citizen": "1358 MB",
+    "edge": "2130 MB",
+    "edge_i": "1470 MB",
+    "marriage": "198 MB"
+  },
+  "database_size": "5165 MB"
+}

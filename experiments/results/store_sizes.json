@@ -1,0 +1,18 @@
+{
+ "written": "2026-12-07 17:41:56",
+ "unit": "GB here means 2^30 bytes",
+ "csv_file": "Nid_data_create.csv",
+ "csv_bytes": 1149439156,
+ "csv_sha256": "ec5fa5b4ca0a72da3cf52524fd7352406335dcbca232faa86fb5d06c0ed13b23",
+ "neo4j_store_bytes": 2962776064,
+ "neo4j_store_gb": "2.8",
+ "neo4j_transaction_log_bytes": 2161273971,
+ "neo4j_note": "du -sb /data/databases/neo4j and /data/transactions/neo4j inside the bdcl-neo4j container; the store figure leaves out the transaction log",
+ "pg_database_mib_without_edge_i": 3695,
+ "pg_database_gb_without_edge_i": "3.6",
+ "pg_edge_and_index_mib": 2130,
+ "pg_edge_and_index_gb": "2.1",
+ "pg_edge_i_mib": 1470,
+ "pg_edge_i_gb": "1.4",
+ "pg_note": "pg_database_size before edge_i was added (pg_setup.json) and pg_total_relation_size of edge_i (pg_int_edges.json); the write-ahead log is not included"
+}

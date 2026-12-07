@@ -160,7 +160,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--max-len", type=int, default=4)
     ap.add_argument("--tag", default="run")
-    ap.add_argument("--vocab", choices=sorted(VOCABS), default="v2")
+    ap.add_argument("--vocab", choices=sorted(VOCABS), default="v3")
     args = ap.parse_args()
     VOCAB_PAIR, VOCAB_TREE = VOCABS[args.vocab]["pair"], VOCABS[args.vocab]["tree"]
 

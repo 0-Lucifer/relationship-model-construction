@@ -41,7 +41,8 @@ DISTANCE = {
 
 # Relations the system has a name for. "v1" is the code as first measured
 # (count-based rules); "v2" is the code after the order-sensitive fix, which
-# also names three more shapes.
+# also names three more shapes; "v3" adds the two reverse directions that v2
+# left without a name (grand-nephew or -niece, grandchild-in-law).
 _V1_PAIR = {
     "spouse", "parent", "child", "sibling", "half_sibling", "grandparent",
     "grandchild", "co_spouse", "step_parent", "step_child", "parent_in_law",
@@ -50,11 +51,13 @@ _V1_PAIR = {
     "second_cousin",
 }
 _V2 = _V1_PAIR | {"grandparent_in_law", "co_parent_in_law", "step_sibling"}
+_V3 = _V2 | {"grand_nephew_niece", "grandchild_in_law"}
 VOCABS = {
     "v1": {"pair": _V1_PAIR, "tree": _V1_PAIR | {"grandparent_in_law"}},
     "v2": {"pair": _V2, "tree": _V2},
+    "v3": {"pair": _V3, "tree": _V3},
 }
-VOCAB_PAIR, VOCAB_TREE = VOCABS["v2"]["pair"], VOCABS["v2"]["tree"]
+VOCAB_PAIR, VOCAB_TREE = VOCABS["v3"]["pair"], VOCABS["v3"]["tree"]
 
 # relations the family tree is designed to show (graph or table); everything
 # else, in-laws above all, is left out on purpose
@@ -243,6 +246,9 @@ _LABELS = {
     "Nephew": ("nephew_niece", "M"), "Niece": ("nephew_niece", "F"),
     "Cousin": ("cousin", None), "Second Cousin": ("second_cousin", None),
     "Great-Uncle": ("great_uncle_aunt", "M"), "Great-Aunt": ("great_uncle_aunt", "F"),
+    "Grand-Nephew": ("grand_nephew_niece", "M"), "Grand-Niece": ("grand_nephew_niece", "F"),
+    "Grandson-in-law": ("grandchild_in_law", "M"),
+    "Granddaughter-in-law": ("grandchild_in_law", "F"),
     "Father-in-law": ("parent_in_law", "M"), "Mother-in-law": ("parent_in_law", "F"),
     "Son-in-law": ("child_in_law", "M"), "Daughter-in-law": ("child_in_law", "F"),
     "Brother-in-law": ("sibling_in_law", "M"), "Sister-in-law": ("sibling_in_law", "F"),

@@ -3,6 +3,11 @@ The two sides of the benchmark: the Cypher that app.py runs, and its SQL twin.
 
 Every method returns a small canonical answer (a count, a sorted list of NIDs,
 a path length) so the two engines can be compared before timings are trusted.
+
+The Neo4j side runs one statement per method, the way the benchmark needs it.
+The application spreads some of this work over more statements (the path
+route also fetches the two people and the parents of both, for example), so
+these are the database statements of the routes and not the routes themselves.
 """
 import asyncio
 import sys
@@ -64,6 +69,13 @@ class Neo:
         return len(rows)
 
     name_hit = name_miss = name_search
+
+    def count_prefix(self, q):
+        return self.q("MATCH (c:Citizen) WHERE c.nid STARTS WITH $q RETURN count(c) AS n", q=q)[0]["n"]
+
+    def count_name(self, q):
+        return self.q("MATCH (c:Citizen) WHERE toLower(c.full_name) CONTAINS toLower($q) "
+                      "RETURN count(c) AS n", q=q)[0]["n"]
 
     def inheritors(self, nid):
         rows = self.q("MATCH (child:Citizen)-[:HAS_FATHER|HAS_MOTHER]->(parent:Citizen {nid: $nid}) "
@@ -166,7 +178,116 @@ class Neo:
 # ---------------------------------------------------------------------------
 # PostgreSQL: the relational twins
 # ---------------------------------------------------------------------------
+# Two versions of the same bidirectional breadth-first search.
+#
+# PATH_FUNCTION is the one the benchmark reports. It reads the integer-keyed
+# edge table (pg_int_edges.py), keeps the two searches in arrays, and removes
+# people it has already reached with one hash aggregate per level.
+#
+# PATH_FUNCTION_TEMP is the first version: text keys, two temporary tables that
+# are emptied on every call, INSERT ... ON CONFLICT to drop repeats. It is kept
+# so that the gain from the rewrite can be measured (Postgres.path_temp).
 PATH_FUNCTION = """
+CREATE OR REPLACE FUNCTION bdcl_path_int(a bigint, b bigint, max_hops int DEFAULT 20)
+RETURNS bigint[] LANGUAGE plpgsql STABLE AS $fn$
+DECLARE
+    fa bigint[] := ARRAY[a];             -- frontier growing from a
+    fb bigint[] := ARRAY[b];             -- frontier growing from b
+    xa bigint[] := ARRAY[a];             -- frontier of a plus the level before it
+    xb bigint[] := ARRAY[b];
+    va bigint[] := ARRAY[a];             -- everyone reached from a, level after level
+    vb bigint[] := ARRAY[b];
+    pa bigint[] := ARRAY[NULL::bigint];  -- pa[i] is the person from whom va[i] was reached
+    pb bigint[] := ARRAY[NULL::bigint];
+    oa int[] := ARRAY[0];                -- oa[d + 1] is the number of people closer to a than level d
+    ob int[] := ARRAY[0];
+    nf bigint[];
+    np bigint[];
+    da int := 0;
+    db int := 0;
+    meet bigint;
+    cur bigint;
+    lvl int;
+    pos int;
+    left_part bigint[] := '{}';
+    right_part bigint[] := '{}';
+BEGIN
+    IF a = b THEN
+        RETURN ARRAY[a];
+    END IF;
+    LOOP
+        IF da + db >= max_hops THEN
+            RETURN NULL;
+        END IF;
+        -- Grow the smaller side by one level. A neighbour of the frontier that was
+        -- seen before can only sit in the frontier or in the level before it, so
+        -- those two levels are the only ones that have to be excluded.
+        IF cardinality(fa) <= cardinality(fb) THEN
+            SELECT array_agg(s.dst), array_agg(s.src) INTO nf, np
+            FROM (SELECT u.dst, min(u.src) AS src, bool_or(u.old) AS old
+                  FROM (SELECT e.dst, e.src, false AS old FROM edge_i e WHERE e.src = ANY (fa)
+                        UNION ALL
+                        SELECT x, NULL, true FROM unnest(xa) AS x) u
+                  GROUP BY u.dst) s
+            WHERE NOT s.old;
+            IF nf IS NULL THEN
+                RETURN NULL;
+            END IF;
+            da := da + 1;
+            oa := oa || cardinality(va);
+            va := va || nf;
+            pa := pa || np;
+            xa := fa || nf;
+            fa := nf;
+        ELSE
+            SELECT array_agg(s.dst), array_agg(s.src) INTO nf, np
+            FROM (SELECT u.dst, min(u.src) AS src, bool_or(u.old) AS old
+                  FROM (SELECT e.dst, e.src, false AS old FROM edge_i e WHERE e.src = ANY (fb)
+                        UNION ALL
+                        SELECT x, NULL, true FROM unnest(xb) AS x) u
+                  GROUP BY u.dst) s
+            WHERE NOT s.old;
+            IF nf IS NULL THEN
+                RETURN NULL;
+            END IF;
+            db := db + 1;
+            ob := ob || cardinality(vb);
+            vb := vb || nf;
+            pb := pb || np;
+            xb := fb || nf;
+            fb := nf;
+        END IF;
+        -- the two searches can first meet only on their outermost levels
+        SELECT i.x INTO meet
+        FROM (SELECT x FROM unnest(fa) AS x INTERSECT SELECT x FROM unnest(fb) AS x) i LIMIT 1;
+        EXIT WHEN meet IS NOT NULL;
+    END LOOP;
+
+    -- walk back to a, then forward to b, one level at a time
+    cur := meet;
+    lvl := da;
+    LOOP
+        left_part := cur || left_part;
+        EXIT WHEN lvl = 0;
+        pos := oa[lvl + 1] + array_position(va[oa[lvl + 1] + 1 : oa[lvl + 1] + cardinality(va)], cur);
+        cur := pa[pos];
+        lvl := lvl - 1;
+    END LOOP;
+    cur := meet;
+    lvl := db;
+    LOOP
+        EXIT WHEN lvl = 0;
+        pos := ob[lvl + 1] + array_position(vb[ob[lvl + 1] + 1 : ob[lvl + 1] + cardinality(vb)], cur);
+        cur := pb[pos];
+        lvl := lvl - 1;
+        right_part := right_part || cur;
+    END LOOP;
+    RETURN left_part || right_part;
+END
+$fn$;
+"""
+
+PATH_FUNCTION_TEMP = """
 CREATE OR REPLACE FUNCTION bdcl_shortest_path(a text, b text, max_hops int DEFAULT 20)
 RETURNS text[] LANGUAGE plpgsql AS $fn$
 DECLARE
@@ -240,7 +361,7 @@ $fn$;
 class Postgres:
     name = "pg"
 
-    def __init__(self):
+    def __init__(self, create_function=True):
         import asyncpg
         self.asyncpg = asyncpg
         self.loop = asyncio.new_event_loop()
@@ -248,7 +369,9 @@ class Postgres:
             host="127.0.0.1", port=PG["port"], user="postgres",
             password=env()["BENCH_PG_PASSWORD"], database="bdcl"))
         self.server_ms = 0.0
-        self.x(PATH_FUNCTION)
+        if create_function:          # concurrent clients must not all redefine them
+            self.x(PATH_FUNCTION)
+            self.x(PATH_FUNCTION_TEMP)
         for t in ("sp_va", "sp_vb"):
             self.x(f'CREATE TEMP TABLE IF NOT EXISTS {t} '
                    f'(nid text COLLATE "C" PRIMARY KEY, prev text, d int)')
@@ -282,6 +405,13 @@ class Postgres:
 
     name_hit = name_miss = name_search
 
+    def count_prefix(self, q):
+        return self.q("SELECT count(*) FROM citizen c WHERE c.nid >= $1 AND c.nid < $2", q, q + "~")[0][0]
+
+    def count_name(self, q):
+        return self.q("SELECT count(*) FROM citizen c "
+                      "WHERE lower(c.full_name) LIKE '%' || lower($1) || '%'", q)[0][0]
+
     def inheritors(self, nid):
         rows = self.q(f"""
             SELECT * FROM (
@@ -298,6 +428,14 @@ class Postgres:
 
     def path(self, a, b):
         """Bidirectional breadth-first search in PL/pgSQL, then the people on the path."""
+        rows = self.q(f"""
+            SELECT u.ord, {cols('c')}
+            FROM unnest(bdcl_path_int($1::bigint, $2::bigint, 20)) WITH ORDINALITY AS u(nid, ord)
+            JOIN citizen c ON c.nid = u.nid::text ORDER BY u.ord""", int(a), int(b))
+        return len(rows) - 1 if rows else None
+
+    def path_temp(self, a, b):
+        """The first version of the search: text keys and temporary tables."""
         rows = self.q(f"""
             SELECT u.ord, {cols('c')}
             FROM unnest(bdcl_shortest_path($1, $2, 20)) WITH ORDINALITY AS u(nid, ord)

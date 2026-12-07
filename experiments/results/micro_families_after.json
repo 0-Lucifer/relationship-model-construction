@@ -2,12 +2,12 @@
   "max_len": 4,
   "families": 1224,
   "pair": {
-    "correct": 284,
-    "no_name": 940
+    "correct": 324,
+    "no_name": 900
   },
   "tree": {
-    "correct": 284,
-    "no_name": 940
+    "correct": 324,
+    "no_name": 900
   },
   "pair_bad_shapes": {},
   "tree_bad_shapes": {}

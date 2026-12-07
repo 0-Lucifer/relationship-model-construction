@@ -1,0 +1,200 @@
+{
+ "engine": "pg",
+ "version": "17.12 (Debian 17.12-1.pgdg13+1)",
+ "reps": 15,
+ "warm_runs": 5,
+ "started": "2026-12-07 17:38:14",
+ "ops": {
+  "profile": {
+   "inputs": 300,
+   "batch_ms_median": 0.437,
+   "batch_ms_min": 0.396,
+   "batch_ms_max": 0.853,
+   "per_input_us": 1.46,
+   "rows_out": 300,
+   "planning_ms": 0.058,
+   "per_input_us_without_serialize": 1.25
+  },
+  "inheritors": {
+   "inputs": 300,
+   "batch_ms_median": 1.745,
+   "batch_ms_min": 1.638,
+   "batch_ms_max": 1.921,
+   "per_input_us": 5.82,
+   "rows_out": 901,
+   "planning_ms": 0.078,
+   "per_input_us_without_serialize": 5.53
+  },
+  "birth_audit": {
+   "inputs": 300,
+   "batch_ms_median": 2.311,
+   "batch_ms_min": 2.14,
+   "batch_ms_max": 2.482,
+   "per_input_us": 7.7,
+   "rows_out": 1089,
+   "planning_ms": 0.099,
+   "per_input_us_without_serialize": 7.52
+  },
+  "ancestors": {
+   "inputs": 300,
+   "batch_ms_median": 11.222,
+   "batch_ms_min": 10.84,
+   "batch_ms_max": 12.331,
+   "per_input_us": 37.41,
+   "rows_out": 1650,
+   "planning_ms": 0.25,
+   "per_input_us_without_serialize": 35.74
+  },
+  "descendants": {
+   "inputs": 300,
+   "batch_ms_median": 27.465,
+   "batch_ms_min": 26.15,
+   "batch_ms_max": 38.472,
+   "per_input_us": 91.55,
+   "rows_out": 2188,
+   "planning_ms": 0.266,
+   "per_input_us_without_serialize": 85.59
+  },
+  "path_1": {
+   "inputs": 60,
+   "batch_ms_median": 3.637,
+   "batch_ms_min": 3.333,
+   "batch_ms_max": 3.815,
+   "per_input_us": 60.62,
+   "rows_out": 120,
+   "planning_ms": 0.073,
+   "per_input_us_without_serialize": 59.33
+  },
+  "path_2": {
+   "inputs": 60,
+   "batch_ms_median": 6.806,
+   "batch_ms_min": 6.339,
+   "batch_ms_max": 7.438,
+   "per_input_us": 113.43,
+   "rows_out": 180,
+   "planning_ms": 0.076,
+   "per_input_us_without_serialize": 110.58
+  },
+  "path_3": {
+   "inputs": 60,
+   "batch_ms_median": 10.418,
+   "batch_ms_min": 9.835,
+   "batch_ms_max": 11.014,
+   "per_input_us": 173.63,
+   "rows_out": 240,
+   "planning_ms": 0.08,
+   "per_input_us_without_serialize": 170.9
+  },
+  "path_4": {
+   "inputs": 60,
+   "batch_ms_median": 6.732,
+   "batch_ms_min": 6.004,
+   "batch_ms_max": 14.783,
+   "per_input_us": 112.2,
+   "rows_out": 300,
+   "planning_ms": 0.08,
+   "per_input_us_without_serialize": 103.02
+  },
+  "path_5": {
+   "inputs": 60,
+   "batch_ms_median": 8.508,
+   "batch_ms_min": 8.16,
+   "batch_ms_max": 9.921,
+   "per_input_us": 141.8,
+   "rows_out": 360,
+   "planning_ms": 0.088,
+   "per_input_us_without_serialize": 150.68
+  },
+  "path_6": {
+   "inputs": 60,
+   "batch_ms_median": 11.889,
+   "batch_ms_min": 11.677,
+   "batch_ms_max": 12.447,
+   "per_input_us": 198.15,
+   "rows_out": 420,
+   "planning_ms": 0.097,
+   "per_input_us_without_serialize": 198.02
+  },
+  "path_8": {
+   "inputs": 60,
+   "batch_ms_median": 20.943,
+   "batch_ms_min": 20.017,
+   "batch_ms_max": 21.992,
+   "per_input_us": 349.05,
+   "rows_out": 540,
+   "planning_ms": 0.102,
+   "per_input_us_without_serialize": 337.08
+  },
+  "path_10": {
+   "inputs": 60,
+   "batch_ms_median": 38.211,
+   "batch_ms_min": 37.394,
+   "batch_ms_max": 41.27,
+   "per_input_us": 636.85,
+   "rows_out": 660,
+   "planning_ms": 0.101,
+   "per_input_us_without_serialize": 635.58
+  },
+  "path_12": {
+   "inputs": 60,
+   "batch_ms_median": 64.686,
+   "batch_ms_min": 63.109,
+   "batch_ms_max": 66.136,
+   "per_input_us": 1078.1,
+   "rows_out": 780,
+   "planning_ms": 0.099,
+   "per_input_us_without_serialize": 1091.73
+  },
+  "path_14": {
+   "inputs": 60,
+   "batch_ms_median": 121.392,
+   "batch_ms_min": 116.934,
+   "batch_ms_max": 161.152,
+   "per_input_us": 2023.2,
+   "rows_out": 900,
+   "planning_ms": 0.105,
+   "per_input_us_without_serialize": 1993.38
+  },
+  "path_16": {
+   "inputs": 60,
+   "batch_ms_median": 245.478,
+   "batch_ms_min": 240.524,
+   "batch_ms_max": 250.069,
+   "per_input_us": 4091.3,
+   "rows_out": 1020,
+   "planning_ms": 0.1,
+   "per_input_us_without_serialize": 4051.75
+  },
+  "path_18": {
+   "inputs": 60,
+   "batch_ms_median": 447.393,
+   "batch_ms_min": 441.306,
+   "batch_ms_max": 482.007,
+   "per_input_us": 7456.55,
+   "rows_out": 1140,
+   "planning_ms": 0.1,
+   "per_input_us_without_serialize": 7486.37
+  },
+  "path_20": {
+   "inputs": 60,
+   "batch_ms_median": 863.118,
+   "batch_ms_min": 845.691,
+   "batch_ms_max": 914.55,
+   "per_input_us": 14385.3,
+   "rows_out": 1260,
+   "planning_ms": 0.098,
+   "per_input_us_without_serialize": 14341.07
+  },
+  "path_none": {
+   "inputs": 60,
+   "batch_ms_median": 582.173,
+   "batch_ms_min": 570.773,
+   "batch_ms_max": 613.428,
+   "per_input_us": 9702.88,
+   "rows_out": 0,
+   "planning_ms": 0.1,
+   "per_input_us_without_serialize": 9677.65
+  }
+ },
+ "jit": "off for this measurement; never triggered by the single statements"
+}

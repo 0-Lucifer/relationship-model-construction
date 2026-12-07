@@ -192,29 +192,43 @@ All figures come from the scripts in `experiments/`, run on one laptop against t
 
 ### Neo4j against PostgreSQL
 
-The same records were loaded into PostgreSQL 17, with indexed parent columns and a two-direction edge table. Each database ran alone in Docker with a 5 GB memory cap. Both returned the same answers for all 2,420 test inputs. Times are median database round trips in milliseconds from one Python client, with a warm cache.
+The same records were loaded into PostgreSQL 17, with indexed parent columns and a two-direction edge table. Each database ran alone in Docker with a 5 GB memory cap. Both returned the same answers for all 2,420 test inputs. The request columns are median times of one request in milliseconds from one Python client, with a warm cache. The engine columns are the time spent inside the database for one input, in microseconds.
 
-| Operation | Neo4j | PostgreSQL |
-|---|---|---|
-| Citizen profile | 1.68 | 0.47 |
-| Search by NID prefix | 1.89 | 0.56 |
-| Inheritors | 1.31 | 0.45 |
-| Birth audit | 1.20 | 0.45 |
-| Family tree (10 queries) | 12.19 | 5.31 |
-| Name search, no match | 1,258 | 1,707 |
-| Shortest path, 2 hops | 1.25 | 2.02 |
-| Shortest path, 12 hops | 1.96 | 4.58 |
-| Shortest path, 20 hops | 5.18 | 39.95 |
+| Operation | Neo4j request (ms) | PostgreSQL request (ms) | Neo4j engine (µs) | PostgreSQL engine (µs) |
+|---|---|---|---|---|
+| Citizen profile | 0.88 | 0.40 | 3.5 | 1.5 |
+| Search by NID prefix | 1.21 | 0.48 | – | – |
+| Inheritors | 0.98 | 0.44 | 7.9 | 5.8 |
+| Birth audit | 1.00 | 0.48 | 13.0 | 7.7 |
+| Family tree (10 queries) | 9.74 | 5.63 | – | – |
+| Name search, no match | 1,306 | 1,709 | – | – |
+| Shortest path, 2 hops | 0.94 | 0.96 | 11.6 | 113 |
+| Shortest path, 12 hops | 1.26 | 2.15 | 179 | 1,078 |
+| Shortest path, 20 hops | 4.37 | 16.72 | 2,494 | 14,385 |
 
-PostgreSQL was faster on everything that stays inside one family. Neo4j was faster only on long paths between two people. The PostgreSQL path figures use a hand-written bidirectional search in PL/pgSQL. A plain recursive query was the fastest method up to four hops, took 3.9 seconds at 12 hops and timed out at 14.
+An empty query already takes 0.38 ms through `asyncpg` and 0.76 ms through the Neo4j Python driver, so most of the request time of the short operations is spent in the client driver. PostgreSQL answered everything that stays inside one family about twice as fast per request. Inside the engine the two were within a factor of 2.4 on those operations. Neo4j searched paths about six times faster inside the engine. A single request showed that only beyond six hops, and Neo4j was 3.8 times faster at 20 hops.
+
+The PostgreSQL path figures use a bidirectional breadth-first search written in PL/pgSQL on an integer copy of the edge table. An earlier version with text keys and temporary tables took 36 ms at 20 hops. A plain recursive query was the fastest method up to four hops, took 3.8 seconds at 12 hops and timed out at 14. With 16 concurrent clients PostgreSQL completed 14,300 profile lookups per second against 7,300 for Neo4j, and Neo4j completed 2,300 long path searches per second against 700.
+
+These are measurements of one population size on one machine, with the client and the server on the same host. They say nothing about how either system scales.
+
+| Script | What it does |
+|---|---|
+| `experiments/containers.py` | Starts and stops the two Docker databases |
+| `experiments/pg_setup.py`, `experiments/pg_int_edges.py` | Load PostgreSQL and build the integer edge table |
+| `experiments/bench.py` | Request times, the answer check and the empty-query floor |
+| `experiments/bench_server.py` | Time inside the engine |
+| `experiments/bench_concurrent.py` | Throughput with 1, 4 and 16 clients |
+| `experiments/bench_stats.py` | Paired test and bootstrap intervals |
+| `experiments/bench_report.py` | Prints all results as one table |
 
 ### Relationship labels
 
-`experiments/oracle.py` works out the true relationship from the raw CSV without using Neo4j or any code from `app.py`. On 234,192 sampled lookups the hop-counting version of the labeller gave 9,252 wrong names, all of them co-parents-in-law called brother- or sister-in-law. With the order-based rules, all 153,059 lookups in 22 named classes were right and the remaining 81,133 received the generic description. All 59,893 expected family-tree members were returned with the right label.
+`experiments/oracle.py` works out the true relationship from the raw CSV without using Neo4j or any code from `app.py`. On 234,192 sampled lookups the hop-counting version of the labeller gave 9,252 wrong names, all of them co-parents-in-law called brother- or sister-in-law. With the order-based rules, all 166,166 lookups in 24 named classes were right and the remaining 68,026 received the generic description. Of those, 40,831 joined real relatives that the rules do not name (first cousins once removed, aunts and uncles by marriage, step-grandparents), so the labeller names 80% of the related pairs in the sample and abstains on the rest. All 59,893 expected family-tree members were returned with the right label.
 
 ### Birth audit
 
-The dataset cannot trigger the audit, so 2,160 test households with known errors were loaded into a separate copy of the graph. The 270-day rule caught 438 of 900 planted errors (48.7%). It caught every duplicate dated 1 to 269 days from the original and none of the same-day duplicates, which it reads as twins. It also flagged some legitimate cases: twins born either side of midnight, and 59 of 100 preterm births that followed a previous birth closely.
+The dataset cannot trigger the audit, so 2,160 test households with known errors were loaded into a separate copy of the graph. The result depended on the type of error. The 270-day rule caught every duplicate dated 1 to 269 days from the original (250 of 250) and none of the 150 same-day duplicates, which it reads as twins. It caught 32 of 100 year shifts, 48 of 100 invented children and 11 of 100 mistyped dates. It also flagged some legitimate cases: twins born either side of midnight, and 59 of 100 preterm births that followed a previous birth closely. Moving the threshold does not fix this. At 210 days no preterm birth is flagged, but a quarter of the duplicates dated 31 to 269 days off are missed, and no threshold catches a same-day duplicate.
 
 ## Known limitations
 

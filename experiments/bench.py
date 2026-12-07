@@ -157,12 +157,27 @@ def measure(engine, fn, params, reps):
     return answers, [statistics.median(t) for t in times], [statistics.median(s) for s in server]
 
 
-def run(engine_name, tag, reps):
+def client_info(engine_name):
+    """The client program is part of every timing, so its versions are recorded."""
+    import platform
+    from importlib import metadata
+    info = {"python": platform.python_version()}
+    for pkg in (("neo4j", "neo4j-rust-ext") if engine_name == "neo4j" else ("asyncpg",)):
+        try:
+            info[pkg] = metadata.version(pkg)
+        except metadata.PackageNotFoundError:
+            info[pkg] = None
+    return info
+
+
+def run(engine_name, tag, reps, skip_names=False):
     from bench_engines import Neo, Postgres, CTE_TIMEOUT_S
     params = json.loads(PARAMS.read_text(encoding="utf-8"))
     engine = Neo() if engine_name == "neo4j" else Postgres()
     out = {"engine": engine_name, "version": engine.version(), "reps": reps,
-           "started": time.strftime("%Y-%m-%d %H:%M:%S"), "ops": {}, "answers": {}}
+           "client": client_info(engine_name),
+           "started": time.strftime("%Y-%m-%d %H:%M:%S"), "ops": {}, "answers": {},
+           "per_input_ms": {}}
 
     def do(label, fn, plist):
         t = time.time()
@@ -171,13 +186,27 @@ def run(engine_name, tag, reps):
         if engine_name == "neo4j":
             out["ops"][label]["server_reported"] = stats(server)
         out["answers"][label] = answers
+        out["per_input_ms"][label] = [round(v, 4) for v in client]   # for paired tests
         print(f"{label:16} {out['ops'][label]['client']}  ({time.time() - t:.0f}s)", flush=True)
 
     for op in ("profile", "nid_prefix", "name_hit", "name_miss", "inheritors",
                "birth_audit", "family_tree"):
+        if skip_names and op.startswith("name_"):      # the two full scans take most of a pass
+            continue
         do(op, getattr(engine, op), params[op])
     for hop, pairs in params["path"].items():
         do(f"path_{hop}", engine.path, pairs)
+    if engine_name == "pg":            # the first version of the SQL search, for comparison
+        for hop, pairs in params["path"].items():
+            do(f"path_temp_{hop}", engine.path_temp, pairs)
+
+    # The two searches stop at twenty rows, and the engines may pick different
+    # twenty. Their full match counts are compared instead (not timed).
+    out["answers"]["count_nid_prefix"] = [engine.count_prefix(*p) for p in params["nid_prefix"]]
+    if not skip_names:
+        out["answers"]["count_name"] = [engine.count_name(*p)
+                                        for p in params["name_hit"] + params["name_miss"]]
+    out["finished"] = time.strftime("%Y-%m-%d %H:%M:%S")
 
     engine.close()
     dest = RESULTS / f"bench_{engine_name}_{tag}.json"
@@ -189,8 +218,9 @@ def run_cte(tag, pairs_per_hop=12):
     """
     The textbook recursive query on PostgreSQL, added to an existing result
     file. It grows every path level by level, so its cost rises steeply with
-    distance; each hop count gets a few pairs, timed once after one warm-up
-    query, and the pass stops once most pairs of a hop count time out.
+    distance. Each hop count gets a few pairs. A pair that answers within two
+    seconds is timed three times and its median is kept; a slower pair is timed
+    once. The pass stops once most pairs of a hop count time out.
     """
     from bench_engines import Postgres, CTE_TIMEOUT_S
     params = json.loads(PARAMS.read_text(encoding="utf-8"))
@@ -205,7 +235,13 @@ def run_cte(tag, pairs_per_hop=12):
         for a, b in pairs[:pairs_per_hop]:
             t = time.perf_counter()
             answers.append(engine.path_cte(a, b))
-            times.append((time.perf_counter() - t) * 1000)
+            took = [(time.perf_counter() - t) * 1000]
+            if answers[-1] != "timeout" and took[0] < 2000:
+                for _ in range(2):
+                    t = time.perf_counter()
+                    engine.path_cte(a, b)
+                    took.append((time.perf_counter() - t) * 1000)
+            times.append(statistics.median(took))
         done = [t for t, a in zip(times, answers) if a != "timeout"]
         label = f"path_cte_{hop}"
         out["ops"][label] = {"client": stats(done) if done else None,
@@ -219,7 +255,7 @@ def run_cte(tag, pairs_per_hop=12):
     engine.close()
 
 
-def floor(engine_name, n=1000):
+def floor(engine_name, tag="", n=1000):
     """
     The cost of one round trip that does no work (RETURN 1 / SELECT 1). The two
     client drivers are different programs, so this is the part of every timing
@@ -236,19 +272,23 @@ def floor(engine_name, n=1000):
         engine.q(empty)
         times.append((time.perf_counter() - t) * 1000)
     engine.close()
-    out = {"engine": engine_name, "query": empty, "client": stats(times)}
-    (RESULTS / f"bench_floor_{engine_name}.json").write_text(json.dumps(out), encoding="utf-8")
+    out = {"engine": engine_name, "query": empty, "client": stats(times),
+           "client_program": client_info(engine_name), "when": time.strftime("%Y-%m-%d %H:%M:%S")}
+    name = f"bench_floor_{engine_name}{'_' + tag if tag else ''}.json"
+    (RESULTS / name).write_text(json.dumps(out), encoding="utf-8")
     print(out)
 
 
-def check():
+def check(neo_tag, pg_tag):
     """Both engines must have returned the same answers."""
-    neo = sorted(RESULTS.glob("bench_neo4j_*.json"))
-    pg = sorted(RESULTS.glob("bench_pg_*.json"))
-    a = json.loads(neo[-1].read_text(encoding="utf-8"))["answers"]
-    b = json.loads(pg[-1].read_text(encoding="utf-8"))["answers"]
+    a = json.loads((RESULTS / f"bench_neo4j_{neo_tag}.json").read_text(encoding="utf-8"))["answers"]
+    b = json.loads((RESULTS / f"bench_pg_{pg_tag}.json").read_text(encoding="utf-8"))["answers"]
+    print(f"comparing bench_neo4j_{neo_tag}.json with bench_pg_{pg_tag}.json")
     ok = True
     for label in a:
+        if label not in b:
+            print(f"{label:16} not in the PostgreSQL file, skipped")
+            continue
         same = a[label] == b.get(label)
         ok &= same
         where = ""
@@ -262,6 +302,19 @@ def check():
             good = all(g == "timeout" or g == w for g, w in zip(b[label], want))
             ok &= good
             print(f"{label:16} {'same where it finished' if good else 'DIFFERENT'}")
+        elif label.startswith("path_temp_"):
+            good = b[label] == a["path_" + label.split("_")[-1]]
+            ok &= good
+            print(f"{label:16} {'same' if good else 'DIFFERENT'} ({len(b[label])} inputs)")
+    # the hop count of every path pair is known from the breadth-first search on the CSV
+    for label, got in a.items():
+        if label.startswith("path_"):
+            hop = label.split("_")[-1]
+            want = None if hop == "none" else int(hop)
+            good = all(g == want for g in got)
+            ok &= good
+            if not good:
+                print(f"{label:16} DIFFERENT from the true hop count")
     print("ALL ANSWERS AGREE" if ok else "ANSWERS DISAGREE")
     return ok
 
@@ -274,20 +327,25 @@ if __name__ == "__main__":
     rp = sub.add_parser("run")
     rp.add_argument("--engine", choices=("neo4j", "pg"), required=True)
     rp.add_argument("--tag", default="a")
-    rp.add_argument("--reps", type=int, default=3)
+    rp.add_argument("--reps", type=int, default=5)
+    rp.add_argument("--skip-names", action="store_true",
+                    help="leave out the two name searches (for a repeat pass)")
     fp = sub.add_parser("floor")
     fp.add_argument("--engine", choices=("neo4j", "pg"), required=True)
+    fp.add_argument("--tag", default="")
     cp = sub.add_parser("cte")
     cp.add_argument("--tag", default="a")
-    sub.add_parser("check")
+    kp = sub.add_parser("check")
+    kp.add_argument("--neo-tag", default="c")
+    kp.add_argument("--pg-tag", default="c")
     args = ap.parse_args()
     if args.cmd == "make-params":
         make_params(args.seed)
     elif args.cmd == "run":
-        run(args.engine, args.tag, args.reps)
+        run(args.engine, args.tag, args.reps, args.skip_names)
     elif args.cmd == "floor":
-        floor(args.engine)
+        floor(args.engine, args.tag)
     elif args.cmd == "cte":
         run_cte(args.tag)
     else:
-        sys.exit(0 if check() else 1)
+        sys.exit(0 if check(args.neo_tag, args.pg_tag) else 1)

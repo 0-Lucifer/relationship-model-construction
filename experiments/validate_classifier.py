@@ -98,7 +98,7 @@ def main():
     ap.add_argument("--cap", type=int, default=10, help="targets per class per root")
     ap.add_argument("--threads", type=int, default=8)
     ap.add_argument("--tag", default="run")
-    ap.add_argument("--vocab", choices=sorted(VOCABS), default="v2",
+    ap.add_argument("--vocab", choices=sorted(VOCABS), default="v3",
                     help="which set of relations the code under test claims to name")
     args = ap.parse_args()
     VOCAB_PAIR, VOCAB_TREE = VOCABS[args.vocab]["pair"], VOCABS[args.vocab]["tree"]

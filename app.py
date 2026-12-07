@@ -602,6 +602,10 @@ def _label_from_path(moves, target_gender, root_parents=None, target_parents=Non
 #   by marriage  one of the exact sequences in _MARRIAGE_SHAPES
 #
 # Any other path keeps the generic "Related (...)" description.
+#
+# The named shapes are closed under reversal: if A is named from B's side,
+# B is named from A's side (great-uncle and grand-nephew, grandparent-in-law
+# and grandchild-in-law, and so on).
 
 _COLLATERAL = {
     (1, 1): ("Brother", "Sister"),
@@ -609,6 +613,7 @@ _COLLATERAL = {
     (1, 2): ("Nephew", "Niece"),
     (2, 2): ("Cousin", "Cousin"),
     (3, 1): ("Great-Uncle", "Great-Aunt"),
+    (1, 3): ("Grand-Nephew", "Grand-Niece"),
     (3, 3): ("Second Cousin", "Second Cousin"),
 }
 
@@ -618,6 +623,7 @@ _MARRIAGE_SHAPES = {
     ("SPOUSE", "UP", "DOWN"): ("Brother-in-law", "Sister-in-law"),      # spouse's sibling
     ("UP", "DOWN", "SPOUSE"): ("Brother-in-law", "Sister-in-law"),      # sibling's spouse
     ("SPOUSE", "UP", "UP"): ("Grandfather-in-law", "Grandmother-in-law"),
+    ("DOWN", "DOWN", "SPOUSE"): ("Grandson-in-law", "Granddaughter-in-law"),   # grandchild's spouse
     ("DOWN", "SPOUSE", "UP"): ("Co-Father-in-law", "Co-Mother-in-law"), # child's spouse's parent
     ("UP", "SPOUSE", "DOWN"): ("Step-Brother", "Step-Sister"),          # step-parent's child
 }

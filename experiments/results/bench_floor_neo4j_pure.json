@@ -1,0 +1,1 @@
+{"engine": "neo4j", "query": "RETURN 1 AS x", "client": {"n": 1000, "median_ms": 0.817, "p95_ms": 1.076, "mean_ms": 0.844, "min_ms": 0.634, "max_ms": 3.638}, "client_program": {"python": "3.14.6", "neo4j": "6.4.1", "neo4j-rust-ext": null}, "when": "2026-12-07 17:20:12"}

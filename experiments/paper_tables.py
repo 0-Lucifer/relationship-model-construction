@@ -16,7 +16,7 @@ GROUPS = [
     ("Full sibling", ["sibling"]),
     ("Half-sibling", ["half_sibling"]),
     ("Aunt or uncle, niece or nephew", ["uncle_aunt", "nephew_niece"]),
-    ("Great-aunt or great-uncle", ["great_uncle_aunt"]),
+    ("Great-aunt or -uncle, grand-niece or -nephew", ["great_uncle_aunt", "grand_nephew_niece"]),
     ("Cousin", ["cousin"]),
     ("Second cousin", ["second_cousin"]),
     ("Spouse", ["spouse"]),
@@ -24,7 +24,7 @@ GROUPS = [
     ("Step-parent, step-child", ["step_parent", "step_child"]),
     ("Parent-in-law, child-in-law", ["parent_in_law", "child_in_law"]),
     ("Sibling-in-law", ["sibling_in_law"]),
-    ("Grandparent-in-law", ["grandparent_in_law"]),
+    ("Grandparent-in-law, grandchild-in-law", ["grandparent_in_law", "grandchild_in_law"]),
     ("Co-parent-in-law", ["co_parent_in_law"]),
 ]
 

@@ -1,0 +1,1 @@
+{"engine": "pg", "query": "SELECT 1 AS x", "client": {"n": 1000, "median_ms": 0.38, "p95_ms": 0.569, "mean_ms": 0.407, "min_ms": 0.293, "max_ms": 2.018}, "client_program": {"python": "3.14.6", "asyncpg": "0.31.0"}, "when": "2026-12-07 17:09:02"}
