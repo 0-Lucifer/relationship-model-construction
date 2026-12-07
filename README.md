@@ -31,7 +31,7 @@ The CSV is the source of truth. Neo4j holds a queryable copy of it, Flask serves
 - Neo4j 5 (4.4 or later should also work), Desktop or Server
 - About 1.1 GB of free disk space for the generated CSV, plus space for the Neo4j database
 
-The frontend has no build step. D3 v7 is loaded from a CDN.
+The frontend has no build step. D3 v7 is included in `static/vendor/`, so the app runs without an internet connection (only the web fonts come from a CDN, and the page falls back to system fonts without them).
 
 ## Setup
 
@@ -51,7 +51,7 @@ The frontend has no build step. D3 v7 is loaded from a CDN.
    | `neo4j_import.py` | `URI`, `USERNAME`, `PASSWORD`, `DATABASE` |
    | `validate_data.py` | `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASS`, `NEO4J_DB` |
 
-   The defaults point to `neo4j://localhost:7687`, user `neo4j`, database `neo4j`.
+   The defaults point to a local Neo4j on port 7687, user `neo4j`, database `neo4j`. `app.py` uses `neo4j://127.0.0.1:7687` on purpose. On Windows, `localhost` tries IPv6 (`::1`) first and Neo4j listens on IPv4 only, so every new driver connection waits about 2 seconds before falling back (measured: 2,068 ms against 7 ms).
 
 3. **Generate the data.** The dataset is not in the repository because it is about 1.1 GB. Create it with:
 
@@ -76,6 +76,16 @@ The frontend has no build step. D3 v7 is loaded from a CDN.
    ```
 
    Then open **http://127.0.0.1:5000**. On Windows, use `127.0.0.1` rather than `localhost`. `localhost` tries IPv6 (`::1`) first, the Flask development server listens on IPv4 only, and every request then waits about 2 seconds before falling back.
+
+   The UI has five views, each with its own link, so the browser's back and forward buttons work and a result can be bookmarked or shared:
+
+   | View | Link |
+   |---|---|
+   | Overview | `/#/` |
+   | Family Explorer | `/#/explore/<nid>` |
+   | Relationship Finder | `/#/relationship/<nid1>/<nid2>` |
+   | Inheritors | `/#/inheritors/<nid>` |
+   | Birth Audit | `/#/audit/<father_nid>/<mother_nid>` |
 
 6. **Optional: check the data.**
 
@@ -102,9 +112,10 @@ This works only when the full dataset is already in Neo4j.
 | `neo4j_import.py` | Loads a CSV into Neo4j (takes an optional CSV file name) |
 | `inject_multiple_marriages.py` | Adds multiple-marriage families to an existing CSV and writes a delta file |
 | `validate_data.py` | Read-only checks that the data in Neo4j follows the rules |
-| `templates/index.html` | The single-page UI |
-| `static/js/app.js` | Search, graph rendering, relationship table, finder, inheritors and birth audit |
+| `templates/index.html` | The app shell: top bar and the five views |
+| `static/js/app.js` | Routing, search, graph rendering, relationship table, finder, inheritors and birth audit |
 | `static/css/style.css` | Styling (dark violet theme) |
+| `static/vendor/d3.v7.min.js` | D3 v7, served locally |
 | `districts.json`, `names.json` | District weights and codes, and religion-specific name pools for the generator |
 
 ## Data model
@@ -150,7 +161,7 @@ In-laws are left out on purpose. The query that expands marriages follows only t
 - Edges point from parent to child. `HAS_FATHER` is solid blue, `HAS_MOTHER` is solid pink, and `MARRIED_TO` is a curved gold dash-dot line with a ♥.
 - Node fill shows gender (blue or pink). The searched person is purple and spouses are gold.
 - An outer ring shows the relationship: white for the searched person, gold for a spouse, green for a full sibling, dashed cyan for a half sibling, dashed orange for a step relative, rose for a co-wife. A `⚭N` badge marks anyone married more than once.
-- The layout is layered by generation. Hovering over a node dims everything not connected to it.
+- The layout is layered by generation. It is settled before the first frame is drawn, so a tree appears in place instead of drifting into position. Hovering over a node dims everything not connected to it. Clicking a relative re-centres the tree on them, and the people who stay on screen slide to their new places.
 
 ## API
 
@@ -158,6 +169,7 @@ All endpoints use `GET` and return JSON.
 
 | Endpoint | Returns |
 |---|---|
+| `/api/stats` | `{citizens, relationships}`: the live record counts shown on the overview |
 | `/api/citizen/<nid>` | One citizen's record |
 | `/api/family-tree/<nid>` | `{root_nid, nodes, edges}`; every node carries a computed `_role` |
 | `/api/relationship/<nid1>/<nid2>` | `found`, `relationship`, `detail`, `path_nodes`, `path_rels`, `path_length` |
@@ -188,7 +200,7 @@ Across 20 sampled trees the app produced 22 distinct relationship labels, and ev
 
 - **Name search reads every record.** It uses `CONTAINS` without a full-text index, so a search with no match takes about 3 seconds. A Neo4j full-text index on `full_name` would fix this.
 - **The birth audit cannot flag anything in the current data.** The generator gives every child a birthday of 15 June with whole-year gaps, so the smallest non-zero gap is 365 days. The same cause makes same-day "twins" too common (11.3% of consecutive sibling pairs).
-- **This is a local research prototype.** The connection settings are hardcoded in three files, Flask runs with `debug=True`, and the frontend puts database values into HTML without escaping. Do not expose it to the internet as it is.
+- **This is a local research prototype.** The connection settings are hardcoded in three files, Flask runs with `debug=True`, and there is no authentication or rate limiting. Do not expose it to the internet as it is.
 
 ## License
 

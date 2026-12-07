@@ -4,376 +4,444 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Family Tree Explorer — NID Database | 50 Lakh+ Records</title>
+    <title>Family Hierarchy Explorer — NID Graph Database</title>
     <meta name="description"
         content="Explore family hierarchy and relationships across 50 Lakh+ citizen records using NID-based graph visualization.">
+    <meta name="theme-color" content="#06080f">
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237c6aef'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='13' y='6' width='6' height='6' rx='1.5'/%3E%3Crect x='6' y='20' width='6' height='6' rx='1.5'/%3E%3Crect x='20' y='20' width='6' height='6' rx='1.5'/%3E%3Cpath d='M16 12v4M9 20v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3'/%3E%3C/g%3E%3C/svg%3E">
 
-    <!-- D3.js library for graph visualization -->
-    <script src="https://d3js.org/d3.v7.min.js"></script>
-
-    <!-- Google Fonts: Outfit + JetBrains Mono -->
+    <!-- Google Fonts: Outfit + JetBrains Mono (falls back to system fonts offline) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
         rel="stylesheet">
 
-    <!-- Our stylesheet -->
     <link rel="stylesheet" href="/static/css/style.css">
+
+    <!-- D3 is served from this app, so the demo also works without internet -->
+    <script src="/static/vendor/d3.v7.min.js" defer></script>
+    <script src="/static/js/app.js" defer></script>
 </head>
 
-<body>
+<body data-route="home">
 
-    <!-- HERO LANDING SECTION (shown initially, hidden after search) -->
-    <section class="hero-section" id="heroSection">
+    <!-- Icon sprite (stroke icons, drawn with currentColor) -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <defs>
+            <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" /></symbol>
+            <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" /></symbol>
+            <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /></symbol>
+            <symbol id="i-tree" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="6" rx="1.5" /><rect x="2" y="16" width="6" height="6" rx="1.5" /><rect x="16" y="16" width="6" height="6" rx="1.5" /><path d="M12 8v4M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3" /></symbol>
+            <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></symbol>
+            <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></symbol>
+            <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7" /></symbol>
+            <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></symbol>
+            <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18M3 15h18M10 3v18" /></symbol>
+            <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></symbol>
+            <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+            <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+            <symbol id="i-fit" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3" /></symbol>
+            <symbol id="i-swap" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16" /></symbol>
+            <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" /></symbol>
+            <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></symbol>
+            <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+            <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></symbol>
+            <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+            <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0" /></symbol>
+            <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></symbol>
+        </defs>
+    </svg>
 
-        <!-- Animated background particles -->
-        <div class="hero-particles" id="heroParticles"></div>
+    <a class="skip-link" href="#main">Skip to content</a>
 
-        <!-- Floating stats badges -->
-        <div class="hero-float-badges">
-            <div class="float-badge badge-1">
-                <span class="badge-icon">🔗</span>
-                <span class="badge-text">Graph Database</span>
-            </div>
-            <div class="float-badge badge-2">
-                <span class="badge-icon">⚡</span>
-                <span class="badge-text">Real-time Query</span>
-            </div>
-            <div class="float-badge badge-3">
-                <span class="badge-icon">🌐</span>
-                <span class="badge-text">Neo4j Powered</span>
-            </div>
+    <!-- TOP BAR: brand, the five pages, live database status -->
+    <header class="topbar">
+        <a class="brand" href="#/" aria-label="Family Hierarchy Explorer — overview">
+            <span class="brand-mark"><svg class="ic" aria-hidden="true"><use href="#i-tree" /></svg></span>
+            <span class="brand-text">
+                <span class="brand-name">Family Hierarchy Explorer</span>
+                <span class="brand-sub">NID Graph Database</span>
+            </span>
+        </a>
+
+        <nav class="nav" aria-label="Primary">
+            <a href="#/" data-nav="home" title="Overview">
+                <svg class="ic" aria-hidden="true"><use href="#i-grid" /></svg><span>Overview</span>
+            </a>
+            <a href="#/explore" data-nav="explore" title="Family Explorer">
+                <svg class="ic" aria-hidden="true"><use href="#i-tree" /></svg><span>Family Explorer</span>
+            </a>
+            <a href="#/relationship" data-nav="relationship" title="Relationship Finder">
+                <svg class="ic" aria-hidden="true"><use href="#i-link" /></svg><span>Relationship Finder</span>
+            </a>
+            <a href="#/inheritors" data-nav="inheritors" title="Inheritors">
+                <svg class="ic" aria-hidden="true"><use href="#i-users" /></svg><span>Inheritors</span>
+            </a>
+            <a href="#/audit" data-nav="audit" title="Birth Audit">
+                <svg class="ic" aria-hidden="true"><use href="#i-flag" /></svg><span>Birth Audit</span>
+            </a>
+        </nav>
+
+        <div class="db-status" id="dbStatus" data-state="pending" role="status">
+            <span class="db-dot"></span>
+            <span class="db-text" id="dbStatusText">Connecting…</span>
         </div>
+    </header>
 
-        <div class="hero-content">
-            <!-- Glowing accent line -->
-            <div class="hero-accent-line"></div>
+    <main id="main">
 
-            <div class="hero-badge">
-                <span class="hero-badge-dot"></span>
-                PROTOTYPE v2.0 — LIVE DATABASE
-            </div>
+        <!-- ============ OVERVIEW ============ -->
+        <section class="view view-home" data-view="home">
 
-            <h1 class="hero-title">
-                <span class="hero-title-line1">Family Hierarchy</span>
-                <span class="hero-title-line2">Explorer</span>
-            </h1>
+            <!-- Animated background particles -->
+            <div class="hero-particles" id="heroParticles" aria-hidden="true"></div>
 
-            <p class="hero-subtitle">
-                This platform contains <strong class="hero-highlight">50 Lakh+</strong> citizen records.
-                Search any NID to instantly explore the complete family hierarchy — parents, grandparents,
-                siblings, cousins, in-laws and beyond.
-            </p>
-
-            <div class="hero-stats">
-                <div class="hero-stat">
-                    <span class="hero-stat-number" id="statUsers">50,00,000</span>
-                    <span class="hero-stat-label">Total Citizens</span>
+            <!-- Floating stats badges -->
+            <div class="hero-float-badges" aria-hidden="true">
+                <div class="float-badge badge-1">
+                    <svg class="ic" aria-hidden="true"><use href="#i-link" /></svg>
+                    <span class="badge-text">Graph Database</span>
                 </div>
-                <div class="hero-stat-divider"></div>
-                <div class="hero-stat">
-                    <span class="hero-stat-number">4</span>
-                    <span class="hero-stat-label">Generation Depth</span>
+                <div class="float-badge badge-2">
+                    <svg class="ic" aria-hidden="true"><use href="#i-zap" /></svg>
+                    <span class="badge-text">Real-time Query</span>
                 </div>
-                <div class="hero-stat-divider"></div>
-                <div class="hero-stat">
-                    <span class="hero-stat-number">&lt;0.5s</span>
-                    <span class="hero-stat-label">Avg. Query Time</span>
+                <div class="float-badge badge-3">
+                    <svg class="ic" aria-hidden="true"><use href="#i-database" /></svg>
+                    <span class="badge-text">Neo4j Powered</span>
                 </div>
             </div>
 
-            <!-- Main NID Search Box -->
-            <div class="hero-search-wrapper">
-                <div class="hero-search-box" id="heroSearchBox">
-                    <div class="search-icon-wrapper">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2.5" stroke-linecap="round">
-                            <circle cx="11" cy="11" r="8" />
-                            <path d="m21 21-4.35-4.35" />
-                        </svg>
+            <div class="hero-content">
+                <!-- Glowing accent line -->
+                <div class="hero-accent-line"></div>
+
+                <div class="hero-badge" id="heroBadge" data-state="pending">
+                    <span class="hero-badge-dot"></span>
+                    <span id="heroBadgeText">PROTOTYPE v2.0 — CONNECTING…</span>
+                </div>
+
+                <h1 class="hero-title">
+                    <span class="hero-title-line1">Family Hierarchy</span>
+                    <span class="hero-title-line2">Explorer</span>
+                </h1>
+
+                <p class="hero-subtitle">
+                    This platform contains <strong class="hero-highlight">50 Lakh+</strong> citizen records.
+                    Search any NID to instantly explore the complete family hierarchy — parents, grandparents,
+                    siblings, cousins and beyond.
+                </p>
+
+                <div class="hero-stats">
+                    <div class="hero-stat">
+                        <span class="hero-stat-number" id="statUsers">50,00,000+</span>
+                        <span class="hero-stat-label">Total Citizens</span>
                     </div>
-                    <input type="text" id="heroSearchInput" placeholder="Enter NID number to explore family tree..."
-                        autocomplete="off">
-                    <button class="hero-search-btn" id="heroSearchBtn" onclick="handleHeroSearch()">
-                        <span>Search NID</span>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2.5">
-                            <path d="M5 12h14M12 5l7 7-7 7" />
-                        </svg>
+                    <div class="hero-stat-divider"></div>
+                    <div class="hero-stat">
+                        <span class="hero-stat-number" id="statRels">1 Crore+</span>
+                        <span class="hero-stat-label">Family Links</span>
+                    </div>
+                    <div class="hero-stat-divider"></div>
+                    <div class="hero-stat">
+                        <span class="hero-stat-number">4</span>
+                        <span class="hero-stat-label">Generation Depth</span>
+                    </div>
+                    <div class="hero-stat-divider"></div>
+                    <div class="hero-stat">
+                        <span class="hero-stat-number">&lt;0.5s</span>
+                        <span class="hero-stat-label">Avg. Query Time</span>
+                    </div>
+                </div>
+
+                <!-- Main NID search box -->
+                <div class="hero-search-wrapper combo" id="heroCombo">
+                    <form class="hero-search-box" id="heroSearchForm" role="search" novalidate>
+                        <label class="sr-only" for="heroSearchInput">Search by NID number or name</label>
+                        <span class="search-icon-wrapper">
+                            <svg class="ic" aria-hidden="true"><use href="#i-search" /></svg>
+                        </span>
+                        <input type="text" id="heroSearchInput" inputmode="search" spellcheck="false"
+                            placeholder="Enter an NID number or a name to explore the family tree…">
+                        <button class="hero-search-btn" id="heroSearchBtn" type="submit">
+                            <span>Search NID</span>
+                            <svg class="ic" aria-hidden="true"><use href="#i-arrow" /></svg>
+                        </button>
+                        <!-- Searching state -->
+                        <span class="search-progress" aria-hidden="true"><span class="search-progress-fill"></span></span>
+                    </form>
+
+                    <!-- Search results dropdown (also reports how long the search took) -->
+                    <div class="combo-panel" id="heroSearchResults" role="listbox" aria-label="Matching citizens"></div>
+                </div>
+
+                <!-- Recently opened citizens -->
+                <div class="recent-row" id="heroRecent" hidden></div>
+            </div>
+
+            <!-- The four tools, one page each -->
+            <div class="tools" aria-label="Tools">
+                <a class="tool-card" href="#/explore" data-tone="violet">
+                    <span class="tool-icon"><svg class="ic" aria-hidden="true"><use href="#i-tree" /></svg></span>
+                    <span class="tool-card-title">Family Explorer</span>
+                    <span class="tool-card-text">Profile, interactive family graph and the full relationship table for any citizen.</span>
+                    <span class="tool-card-go" aria-hidden="true"><svg class="ic"><use href="#i-arrow" /></svg></span>
+                </a>
+                <a class="tool-card" href="#/relationship" data-tone="green">
+                    <span class="tool-icon"><svg class="ic" aria-hidden="true"><use href="#i-link" /></svg></span>
+                    <span class="tool-card-title">Relationship Finder</span>
+                    <span class="tool-card-text">Enter two NID numbers to discover how the two citizens are related.</span>
+                    <span class="tool-card-go" aria-hidden="true"><svg class="ic"><use href="#i-arrow" /></svg></span>
+                </a>
+                <a class="tool-card" href="#/inheritors" data-tone="gold">
+                    <span class="tool-icon"><svg class="ic" aria-hidden="true"><use href="#i-users" /></svg></span>
+                    <span class="tool-card-title">Find Inheritors</span>
+                    <span class="tool-card-text">List all children (inheritors) of a citizen from a single NID.</span>
+                    <span class="tool-card-go" aria-hidden="true"><svg class="ic"><use href="#i-arrow" /></svg></span>
+                </a>
+                <a class="tool-card" href="#/audit" data-tone="red">
+                    <span class="tool-icon"><svg class="ic" aria-hidden="true"><use href="#i-flag" /></svg></span>
+                    <span class="tool-card-title">Birth Registration Audit</span>
+                    <span class="tool-card-text">Detect duplicate or suspiciously close birth registrations for a couple.</span>
+                    <span class="tool-card-go" aria-hidden="true"><svg class="ic"><use href="#i-arrow" /></svg></span>
+                </a>
+            </div>
+        </section>
+
+
+        <!-- ============ FAMILY EXPLORER ============ -->
+        <section class="view view-explore" data-view="explore" hidden>
+
+            <!-- left sidebar: search and the selected citizen's profile -->
+            <aside class="sidebar" aria-label="Citizen search and profile">
+
+                <div class="search-box combo" id="sideCombo">
+                    <label class="sr-only" for="searchInput">Search by NID or name</label>
+                    <div class="sidebar-search-wrapper">
+                        <svg class="ic sidebar-search-icon" aria-hidden="true"><use href="#i-search" /></svg>
+                        <input type="text" id="searchInput" inputmode="search" spellcheck="false"
+                            placeholder="Search by NID or name…">
+                        <kbd class="kbd" aria-hidden="true">/</kbd>
+                        <span class="search-progress" aria-hidden="true"><span class="search-progress-fill"></span></span>
+                    </div>
+                    <div class="combo-panel" id="searchResults" role="listbox" aria-label="Matching citizens"></div>
+                </div>
+
+                <!-- Profile panel: the selected citizen's details -->
+                <div class="profile-panel" id="profilePanel">
+                    <div class="profile-empty">
+                        <div class="profile-empty-icon"><svg class="ic" aria-hidden="true"><use href="#i-user" /></svg></div>
+                        <p>Search for a citizen by NID or name to view their profile and family tree</p>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- main canvas for the D3 family graph -->
+            <div class="main" id="mainCanvas">
+
+                <!-- thin bar across the top while a tree is loading -->
+                <div class="canvas-progress" id="canvasProgress" aria-hidden="true"></div>
+
+                <!-- who is on the canvas and how long the query took -->
+                <div class="canvas-chip" id="canvasChip" hidden></div>
+
+                <!-- Welcome message (before any tree is loaded) -->
+                <div class="empty-state" id="emptyState">
+                    <div class="empty-state-icon"><svg class="ic" aria-hidden="true"><use href="#i-tree" /></svg></div>
+                    <h2 id="emptyTitle">Welcome to Family Tree Explorer</h2>
+                    <p id="emptyText">Enter an NID number or a name in the search bar to load a citizen's profile and family tree.</p>
+                    <div class="recent-row" id="exploreRecent" hidden></div>
+                </div>
+
+                <!-- Zoom controls (top-right corner) -->
+                <div class="toolbar" id="toolbar" role="group" aria-label="Graph view controls" hidden>
+                    <button type="button" data-action="zoom-in" title="Zoom in" aria-label="Zoom in">
+                        <svg class="ic" aria-hidden="true"><use href="#i-plus" /></svg></button>
+                    <button type="button" data-action="zoom-out" title="Zoom out" aria-label="Zoom out">
+                        <svg class="ic" aria-hidden="true"><use href="#i-minus" /></svg></button>
+                    <button type="button" data-action="fit" title="Fit the whole tree in view" aria-label="Fit tree in view">
+                        <svg class="ic" aria-hidden="true"><use href="#i-fit" /></svg></button>
+                </div>
+
+                <!-- Legend (bottom-right corner, hidden until a tree loads) -->
+                <div class="legend" id="legend" hidden>
+                    <button type="button" class="legend-head" id="legendToggle" aria-expanded="true"
+                        aria-controls="legendBody">
+                        <span>Legend</span>
+                        <svg class="ic legend-caret" aria-hidden="true"><use href="#i-chevron" /></svg>
                     </button>
+                    <div class="legend-body" id="legendBody">
+
+                        <div class="legend-group">
+                            <div class="legend-group-label">People</div>
+                            <div class="legend-item"><span class="legend-dot" style="background:#7c6aef"></span>Selected person</div>
+                            <div class="legend-item"><span class="legend-dot" style="background:#3b82f6"></span>Male</div>
+                            <div class="legend-item"><span class="legend-dot" style="background:#ec4899"></span>Female</div>
+                            <div class="legend-item"><span class="legend-dot" style="background:#f59e0b"></span>Spouse</div>
+                        </div>
+
+                        <div class="legend-group">
+                            <div class="legend-group-label">Ring flags</div>
+                            <div class="legend-item"><span class="legend-ring" style="border-color:#10b981"></span>Full sibling</div>
+                            <div class="legend-item"><span class="legend-ring dash" style="border-color:#22d3ee"></span>Half sibling</div>
+                            <div class="legend-item"><span class="legend-ring dash" style="border-color:#fb923c"></span>Step relation</div>
+                            <div class="legend-item"><span class="legend-ring dash" style="border-color:#f43f5e"></span>Co-wife / co-husband</div>
+                            <div class="legend-item"><span class="legend-glyph">⚭</span>Multiple marriages</div>
+                        </div>
+
+                        <div class="legend-group">
+                            <div class="legend-group-label">Connections</div>
+                            <div class="legend-item">
+                                <svg class="legend-line" width="26" height="8" aria-hidden="true">
+                                    <defs><marker id="leg-arrow-f" viewBox="0 -4 8 8" refX="7" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,-3L7,0L0,3" fill="#3b82f6" /></marker></defs>
+                                    <line x1="0" y1="4" x2="22" y2="4" stroke="#3b82f6" stroke-width="2.4" marker-end="url(#leg-arrow-f)" />
+                                </svg>Father → Child
+                            </div>
+                            <div class="legend-item">
+                                <svg class="legend-line" width="26" height="8" aria-hidden="true">
+                                    <defs><marker id="leg-arrow-m" viewBox="0 -4 8 8" refX="7" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,-3L7,0L0,3" fill="#ec4899" /></marker></defs>
+                                    <line x1="0" y1="4" x2="22" y2="4" stroke="#ec4899" stroke-width="2.4" marker-end="url(#leg-arrow-m)" />
+                                </svg>Mother → Child
+                            </div>
+                            <div class="legend-item">
+                                <svg class="legend-line" width="26" height="8" aria-hidden="true">
+                                    <line x1="0" y1="4" x2="26" y2="4" stroke="#f59e0b" stroke-width="2.4"
+                                        stroke-dasharray="9 4 2 4" stroke-linecap="round" />
+                                </svg>Marriage ♥
+                            </div>
+                        </div>
+
+                        <div class="legend-hint">Hover a node to focus · Drag to arrange · Scroll to zoom · Click to
+                            re-center. Uncles, aunts and cousins are listed in View Table.</div>
+                    </div>
                 </div>
 
-                <!-- Search results dropdown -->
-                <div class="hero-search-results" id="heroSearchResults"></div>
-            </div>
+                <!-- Loading spinner overlay (first load only) -->
+                <div class="loading-overlay" id="loading" aria-hidden="true">
+                    <div class="spinner"></div>
+                    <div class="loading-text">Loading family tree…</div>
+                </div>
 
-            <!-- Searching state -->
-            <div class="search-progress" id="searchProgress">
-                <div class="search-progress-bar">
-                    <div class="search-progress-fill" id="searchProgressFill"></div>
-                </div>
-                <div class="search-progress-text" id="searchProgressText">Searching across 50,00,000 records...</div>
+                <!-- Tooltip (follows the pointer over a node) -->
+                <div class="tooltip" id="tooltip" role="tooltip"></div>
             </div>
-
-            <!-- Search completed timing -->
-            <div class="search-timing-result" id="searchTimingResult">
-                <div class="timing-icon">⚡</div>
-                <div class="timing-text" id="timingText"></div>
-            </div>
-
-        </div>
-    </section>
-
-    <!-- RELATIONSHIP FINDER SECTION (separate from hero, reduced gap) -->
-    <section class="rel-finder-section" id="relFinderSection">
-        <div class="rel-finder-container">
-            <div class="rel-finder-header">
-                <span class="rel-finder-icon">🔗</span>
-                <div>
-                    <h2>Find Relationship Between Two Citizens</h2>
-                    <p>Enter two NID numbers to discover how they are related</p>
-                </div>
-            </div>
-            <div class="hero-rel-inputs">
-                <div class="hero-rel-input-wrap">
-                    <label>Person 1</label>
-                    <input type="text" id="heroRelNid1" placeholder="Enter NID 1...">
-                </div>
-                <div class="hero-rel-divider">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M5 12h14M12 5l7 7-7 7" />
-                    </svg>
-                </div>
-                <div class="hero-rel-input-wrap">
-                    <label>Person 2</label>
-                    <input type="text" id="heroRelNid2" placeholder="Enter NID 2...">
-                </div>
-                <button class="hero-rel-btn" onclick="heroFindRelationship()">Find</button>
-            </div>
-            <div class="hero-rel-result" id="heroRelResult">
-                <div class="hero-rel-label" id="heroRelLabel"></div>
-                <div class="hero-rel-path" id="heroRelPath"></div>
-            </div>
-        </div>
-    </section>
-
-    <!-- FIND INHERITORS SECTION (below relationship finder) -->
-    <section class="inheritors-section" id="inheritorsSection">
-        <div class="inheritors-container">
-            <div class="inheritors-header">
-                <span class="inheritors-icon">👨‍👧‍👦</span>
-                <div>
-                    <h2>Find Inheritors</h2>
-                    <p>Enter an NID number to find all children (inheritors) of that citizen</p>
-                </div>
-            </div>
-            <div class="inheritors-input-row">
-                <div class="inheritors-input-wrap">
-                    <label>Parent NID</label>
-                    <input type="text" id="inheritorsNidInput" placeholder="Enter NID...">
-                </div>
-                <button class="inheritors-btn" onclick="findInheritors()">Find</button>
-            </div>
-            <div class="inheritors-result" id="inheritorsResult">
-                <div class="inheritors-result-header" id="inheritorsResultHeader"></div>
-                <div class="inheritors-list" id="inheritorsList"></div>
-            </div>
-        </div>
-    </section>
-
-    <!-- BIRTH REGISTRATION AUDIT SECTION -->
-    <section class="birth-audit-section" id="birthAuditSection">
-        <div class="birth-audit-container">
-            <div class="birth-audit-header">
-                <span class="birth-audit-icon">🚩</span>
-                <div>
-                    <h2>Birth Registration Audit</h2>
-                    <p>Detect duplicate or suspiciously close birth registrations for a couple</p>
-                </div>
-            </div>
-            <div class="birth-audit-inputs">
-                <div class="birth-audit-input-wrap">
-                    <label>Father NID</label>
-                    <input type="text" id="auditFatherNid" placeholder="Enter Father NID...">
-                </div>
-                <div class="birth-audit-divider">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M12 5v14M5 12h14" />
-                    </svg>
-                </div>
-                <div class="birth-audit-input-wrap">
-                    <label>Mother NID</label>
-                    <input type="text" id="auditMotherNid" placeholder="Enter Mother NID...">
-                </div>
-                <button class="birth-audit-btn" onclick="runBirthAudit()">Audit</button>
-            </div>
-            <div class="birth-audit-result" id="birthAuditResult">
-                <div class="birth-audit-summary" id="birthAuditSummary"></div>
-                <div class="birth-audit-timeline" id="birthAuditTimeline"></div>
-            </div>
-        </div>
-    </section>
+        </section>
 
 
-    <!-- APP SECTION (shown after a citizen is selected) -->
-    <section class="app-section" id="appSection">
+        <!-- ============ RELATIONSHIP FINDER ============ -->
+        <section class="view tool-view" data-view="relationship" hidden>
+            <div class="tool-page">
+                <header class="tool-head" data-tone="green">
+                    <span class="tool-icon"><svg class="ic" aria-hidden="true"><use href="#i-link" /></svg></span>
+                    <div>
+                        <h1>Find Relationship Between Two Citizens</h1>
+                        <p>Enter two NID numbers to discover how they are related</p>
+                    </div>
+                </header>
 
-        <!-- left sidebar: contains search, profile card, and relationship finder -->
-        <aside class="sidebar">
-
-            <!-- App title -->
-            <div class="sidebar-header">
-                <div class="sidebar-header-top">
-                    <h1>🌳 Family Tree Explorer</h1>
-                    <button class="btn-back-hero" onclick="showHero()" title="Back to Home">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2.5">
-                            <path d="M19 12H5M12 19l-7-7 7-7" />
-                        </svg>
+                <form class="tool-form" id="relForm" novalidate>
+                    <div class="field combo" id="relCombo1">
+                        <div class="field-top"><label for="relNid1">Person 1</label><span class="field-hint" id="relHint1"></span></div>
+                        <input type="text" id="relNid1" inputmode="numeric" spellcheck="false" placeholder="NID number, or type a name…">
+                        <div class="combo-panel" role="listbox" aria-label="Matching citizens"></div>
+                    </div>
+                    <button type="button" class="form-mid form-mid-btn" id="relSwap" title="Swap the two people" aria-label="Swap the two people">
+                        <svg class="ic" aria-hidden="true"><use href="#i-swap" /></svg>
                     </button>
-                </div>
-                <p>NID Database — 50 Lakh+ Records</p>
-            </div>
-
-            <!-- Search box: type NID or name to find a citizen -->
-            <div class="search-box">
-                <div class="sidebar-search-wrapper">
-                    <svg class="sidebar-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2.5">
-                        <circle cx="11" cy="11" r="8" />
-                        <path d="m21 21-4.35-4.35" />
-                    </svg>
-                    <input type="text" id="searchInput" placeholder="Search by NID or name..." autocomplete="off">
-                </div>
-            </div>
-
-            <!-- Search results appear here dynamically -->
-            <div class="search-results" id="searchResults"></div>
-
-            <!-- Profile panel: shows the selected citizen's details -->
-            <div class="profile-panel" id="profilePanel">
-                <!-- This is the empty state (before any citizen is selected) -->
-                <div class="profile-empty">
-                    <div class="profile-empty-emoji">👤</div>
-                    <p>Search for a citizen by NID or name to view their profile and family tree</p>
-                </div>
-            </div>
-        </aside>
-
-
-        <!-- main canvas (right side) for rendering the D3.js family tree graph -->
-        <div class="main" id="mainCanvas">
-
-            <!-- Welcome message (shown before any tree is loaded) -->
-            <div class="empty-state" id="emptyState">
-                <h2>Welcome to Family Tree Explorer</h2>
-                <p>Enter an NID number in the search bar above to load a citizen's profile and family tree.</p>
-            </div>
-
-            <!-- Zoom controls (top-right corner) -->
-            <div class="toolbar">
-                <button onclick="zoomIn()" title="Zoom In">+</button>
-                <button onclick="zoomOut()" title="Zoom Out">−</button>
-                <button onclick="resetView()" title="Reset View">⟲</button>
-            </div>
-
-            <!-- Color legend (bottom-right corner, hidden until tree loads) -->
-            <div class="legend" style="display:none" id="legend">
-                <div class="legend-head" onclick="toggleLegend()">
-                    <span>Legend</span>
-                    <svg class="legend-caret" width="12" height="12" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="3">
-                        <path d="M6 9l6 6 6-6" />
-                    </svg>
-                </div>
-                <div class="legend-body">
-
-                    <div class="legend-group">
-                        <div class="legend-group-label">People</div>
-                        <div class="legend-item"><span class="legend-dot" style="background:#7c6aef"></span>Selected
-                            person</div>
-                        <div class="legend-item"><span class="legend-dot" style="background:#3b82f6"></span>Male</div>
-                        <div class="legend-item"><span class="legend-dot" style="background:#ec4899"></span>Female</div>
-                        <div class="legend-item"><span class="legend-dot" style="background:#f59e0b"></span>Spouse</div>
+                    <div class="field combo" id="relCombo2">
+                        <div class="field-top"><label for="relNid2">Person 2</label><span class="field-hint" id="relHint2"></span></div>
+                        <input type="text" id="relNid2" inputmode="numeric" spellcheck="false" placeholder="NID number, or type a name…">
+                        <div class="combo-panel" role="listbox" aria-label="Matching citizens"></div>
                     </div>
+                    <button class="btn btn-primary" type="submit" id="relSubmit"><span>Find</span></button>
+                </form>
 
-                    <div class="legend-group">
-                        <div class="legend-group-label">Ring flags</div>
-                        <div class="legend-item"><span class="legend-ring" style="border-color:#10b981"></span>Full
-                            sibling</div>
-                        <div class="legend-item"><span class="legend-ring dash"
-                                style="border-color:#22d3ee"></span>Half sibling</div>
-                        <div class="legend-item"><span class="legend-ring dash"
-                                style="border-color:#fb923c"></span>Step relation</div>
-                        <div class="legend-item"><span class="legend-ring dash"
-                                style="border-color:#f43f5e"></span>Co-wife / co-husband</div>
-                        <div class="legend-item"><span
-                                style="color:#f59e0b;font-size:13px;line-height:1;width:12px;text-align:center;flex-shrink:0">⚭</span>Multiple
-                            marriages</div>
-                    </div>
-
-                    <div class="legend-group">
-                        <div class="legend-group-label">Connections</div>
-                        <div class="legend-item">
-                            <svg class="legend-line" width="26" height="8">
-                                <defs><marker id="leg-arrow-f" viewBox="0 -4 8 8" refX="7" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,-3L7,0L0,3" fill="#3b82f6"/></marker></defs>
-                                <line x1="0" y1="4" x2="22" y2="4" stroke="#3b82f6" stroke-width="2.4" marker-end="url(#leg-arrow-f)" />
-                            </svg>Father → Child
-                        </div>
-                        <div class="legend-item">
-                            <svg class="legend-line" width="26" height="8">
-                                <defs><marker id="leg-arrow-m" viewBox="0 -4 8 8" refX="7" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,-3L7,0L0,3" fill="#ec4899"/></marker></defs>
-                                <line x1="0" y1="4" x2="22" y2="4" stroke="#ec4899" stroke-width="2.4" marker-end="url(#leg-arrow-m)" />
-                            </svg>Mother → Child
-                        </div>
-                        <div class="legend-item">
-                            <svg class="legend-line" width="26" height="8">
-                                <line x1="0" y1="4" x2="26" y2="4" stroke="#f59e0b" stroke-width="2.4"
-                                    stroke-dasharray="9 4 2 4" stroke-linecap="round" />
-                            </svg>Marriage ♥
-                        </div>
-                        <div class="legend-item">
-                            <svg class="legend-line" width="26" height="8">
-                                <line x1="0" y1="4" x2="26" y2="4" stroke="#64748b" stroke-width="1.7"
-                                    stroke-dasharray="1 6" stroke-linecap="round" />
-                            </svg>Cousin / extended
-                        </div>
-                    </div>
-
-                    <div class="legend-hint">Hover a node to focus · Drag to arrange · Scroll to zoom · Click to
-                        re-center</div>
-                </div>
+                <div class="tool-result" id="relResult" aria-live="polite"></div>
             </div>
+        </section>
 
-            <!-- Loading spinner overlay -->
-            <div class="loading-overlay" id="loading">
-                <div class="spinner"></div>
-                <div class="loading-text">Loading family tree...</div>
+
+        <!-- ============ FIND INHERITORS ============ -->
+        <section class="view tool-view" data-view="inheritors" hidden>
+            <div class="tool-page">
+                <header class="tool-head" data-tone="gold">
+                    <span class="tool-icon"><svg class="ic" aria-hidden="true"><use href="#i-users" /></svg></span>
+                    <div>
+                        <h1>Find Inheritors</h1>
+                        <p>Enter an NID number to find all children (inheritors) of that citizen</p>
+                    </div>
+                </header>
+
+                <form class="tool-form single" id="inhForm" novalidate>
+                    <div class="field combo" id="inhCombo">
+                        <div class="field-top"><label for="inhNid">Parent NID</label><span class="field-hint" id="inhHint"></span></div>
+                        <input type="text" id="inhNid" inputmode="numeric" spellcheck="false" placeholder="NID number, or type a name…">
+                        <div class="combo-panel" role="listbox" aria-label="Matching citizens"></div>
+                    </div>
+                    <button class="btn btn-primary" type="submit" id="inhSubmit"><span>Find</span></button>
+                </form>
+
+                <div class="tool-result" id="inhResult" aria-live="polite"></div>
             </div>
+        </section>
 
-            <!-- Tooltip (follows the mouse when hovering a node) -->
-            <div class="tooltip" id="tooltip"></div>
 
-        </div>
+        <!-- ============ BIRTH REGISTRATION AUDIT ============ -->
+        <section class="view tool-view" data-view="audit" hidden>
+            <div class="tool-page">
+                <header class="tool-head" data-tone="red">
+                    <span class="tool-icon"><svg class="ic" aria-hidden="true"><use href="#i-flag" /></svg></span>
+                    <div>
+                        <h1>Birth Registration Audit</h1>
+                        <p>Detect duplicate or suspiciously close birth registrations for a couple</p>
+                    </div>
+                </header>
 
-    </section>
+                <form class="tool-form" id="auditForm" novalidate>
+                    <div class="field combo" id="auditCombo1">
+                        <div class="field-top"><label for="auditFatherNid">Father NID</label><span class="field-hint" id="auditHint1"></span></div>
+                        <input type="text" id="auditFatherNid" inputmode="numeric" spellcheck="false" placeholder="NID number, or type a name…">
+                        <div class="combo-panel" role="listbox" aria-label="Matching citizens"></div>
+                    </div>
+                    <span class="form-mid" aria-hidden="true"><svg class="ic"><use href="#i-plus" /></svg></span>
+                    <div class="field combo" id="auditCombo2">
+                        <div class="field-top"><label for="auditMotherNid">Mother NID</label><span class="field-hint" id="auditHint2"></span></div>
+                        <input type="text" id="auditMotherNid" inputmode="numeric" spellcheck="false" placeholder="NID number, or type a name…">
+                        <div class="combo-panel" role="listbox" aria-label="Matching citizens"></div>
+                    </div>
+                    <button class="btn btn-primary" type="submit" id="auditSubmit"><span>Audit</span></button>
+                </form>
+
+                <div class="tool-result" id="auditResult" aria-live="polite"></div>
+            </div>
+        </section>
+
+    </main>
 
 
     <!-- RELATIONSHIP TABLE MODAL -->
-    <div class="modal-overlay" id="relTableModal">
+    <div class="modal-overlay" id="relTableModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
         <div class="modal-container">
             <div class="modal-header">
                 <div class="modal-title-group">
                     <h2 id="modalTitle">Family Relationship Table</h2>
                     <p class="modal-subtitle" id="modalSubtitle">Complete family hierarchy breakdown</p>
                 </div>
-                <button class="modal-close" onclick="closeRelTable()">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="2.5">
-                        <path d="M18 6 6 18M6 6l12 12" />
-                    </svg>
+                <button type="button" class="modal-close" id="modalClose" aria-label="Close table">
+                    <svg class="ic" aria-hidden="true"><use href="#i-x" /></svg>
                 </button>
+            </div>
+
+            <div class="modal-tools">
+                <div class="modal-filter">
+                    <svg class="ic" aria-hidden="true"><use href="#i-search" /></svg>
+                    <label class="sr-only" for="tableFilter">Filter relatives</label>
+                    <input type="text" id="tableFilter" spellcheck="false" autocomplete="off"
+                        placeholder="Filter by name, NID or relationship…">
+                </div>
+                <div class="modal-counts" id="modalCounts"></div>
             </div>
 
             <div class="modal-body" id="modalBody">
@@ -382,9 +450,8 @@
         </div>
     </div>
 
-
-    <!-- Our JavaScript (loaded at the end so the DOM is ready) -->
-    <script src="/static/js/app.js"></script>
+    <!-- Messages (errors, confirmations) -->
+    <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 
 </body>
 

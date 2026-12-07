@@ -16,7 +16,12 @@ from datetime import datetime
 app = Flask(__name__)
 
 # database connection settings
-NEO4J_URI = "neo4j://localhost:7687"
+# Use 127.0.0.1, not localhost. On Windows `localhost` resolves to IPv6 (::1)
+# first and Neo4j listens on IPv4 only, so every NEW driver connection waited
+# about 2 seconds before falling back (measured: 2,068 ms vs 7 ms). The page
+# sends requests in parallel, each needing its own connection, so that wait
+# showed up as random multi-second stalls.
+NEO4J_URI = "neo4j://127.0.0.1:7687"
 NEO4J_USER = "neo4j"
 NEO4J_PASS = "913913913"   # change this if your local neo4j password is different
 NEO4J_DB   = "neo4j"
@@ -316,6 +321,11 @@ def find_relationship(nid1, nid2):
     Find the shortest path between two citizens and classify
     the relationship in human-readable form.
     """
+    # shortestPath() refuses a path whose two ends are the same node, which
+    # used to surface as a bare HTTP 500. Answer it properly instead.
+    if nid1 == nid2:
+        return jsonify({"error": "Both NIDs are the same person. Enter two different NIDs."}), 400
+
     with driver.session(database=NEO4J_DB) as session:
 
         # Verify both citizens exist
@@ -983,6 +993,24 @@ def birth_audit(father_nid, mother_nid):
         "twins_found": twins_count,
         "min_gap_days": MIN_BIRTH_GAP_DAYS
     })
+
+
+# live size of the graph, shown on the overview page and in the status pill
+@app.route("/api/stats")
+def get_stats():
+    """
+    Return how many citizens and relationships are in the database.
+    Both counts come straight from Neo4j's count store, so this stays
+    instant however large the graph is.
+    """
+    with driver.session(database=NEO4J_DB) as session:
+        citizens = session.run(
+            "MATCH (c:Citizen) RETURN count(c) AS n"
+        ).single()["n"]
+        relationships = session.run(
+            "MATCH ()-[r]->() RETURN count(r) AS n"
+        ).single()["n"]
+    return jsonify({"citizens": citizens, "relationships": relationships})
 
 
 # serve the main frontend page
