@@ -1,0 +1,362 @@
+{
+  "max_len": 4,
+  "families": 1224,
+  "pair": {
+    "correct": 260,
+    "wrong": 180,
+    "no_name": 784
+  },
+  "tree": {
+    "correct": 268,
+    "wrong": 196,
+    "no_name": 760
+  },
+  "pair_bad_shapes": {
+    "D D Uf": {
+      "Nephew | true: ['unrelated']": 4
+    },
+    "D D Uf Uf": {
+      "Cousin | true: ['unrelated']": 4
+    },
+    "D D Uf Um": {
+      "Cousin | true: ['unrelated']": 4
+    },
+    "D D Um": {
+      "Niece | true: ['unrelated']": 4
+    },
+    "D D Um Uf": {
+      "Cousin | true: ['unrelated']": 4
+    },
+    "D D Um Um": {
+      "Cousin | true: ['unrelated']": 4
+    },
+    "D S Uf": {
+      "Brother-in-law | true: ['co_parent_in_law']": 4
+    },
+    "D S Um": {
+      "Sister-in-law | true: ['co_parent_in_law']": 4
+    },
+    "D Uf": {
+      "Brother | true: ['unrelated']": 2
+    },
+    "D Uf D": {
+      "Nephew | true: ['unrelated']": 2,
+      "Niece | true: ['unrelated']": 2
+    },
+    "D Uf D Um": {
+      "Cousin | true: ['unrelated']": 4
+    },
+    "D Uf S": {
+      "Sister-in-law | true: ['unrelated']": 2
+    },
+    "D Uf Uf": {
+      "Uncle | true: ['unrelated']": 2
+    },
+    "D Uf Uf D": {
+      "Cousin | true: ['unrelated']": 4
+    },
+    "D Uf Uf Uf": {
+      "Great-Uncle | true: ['unrelated']": 2
+    },
+    "D Uf Uf Um": {
+      "Great-Aunt | true: ['unrelated']": 2
+    },
+    "D Uf Um": {
+      "Aunt | true: ['unrelated']": 2
+    },
+    "D Uf Um D": {
+      "Cousin | true: ['unrelated']": 4
+    },
+    "D Uf Um Uf": {
+      "Great-Uncle | true: ['unrelated']": 2
+    },
+    "D Uf Um Um": {
+      "Great-Aunt | true: ['unrelated']": 2
+    },
+    "D Um": {
+      "Sister | true: ['unrelated']": 2
+    },
+    "D Um D": {
+      "Nephew | true: ['unrelated']": 2,
+      "Niece | true: ['unrelated']": 2
+    },
+    "D Um D Uf": {
+      "Cousin | true: ['unrelated']": 4
+    },
+    "D Um S": {
+      "Brother-in-law | true: ['unrelated']": 2
+    },
+    "D Um Uf": {
+      "Uncle | true: ['unrelated']": 2
+    },
+    "D Um Uf D": {
+      "Cousin | true: ['unrelated']": 4
+    },
+    "D Um Uf Uf": {
+      "Great-Uncle | true: ['unrelated']": 2
+    },
+    "D Um Uf Um": {
+      "Great-Aunt | true: ['unrelated']": 2
+    },
+    "D Um Um": {
+      "Aunt | true: ['unrelated']": 2
+    },
+    "D Um Um D": {
+      "Cousin | true: ['unrelated']": 4
+    },
+    "D Um Um Uf": {
+      "Great-Uncle | true: ['unrelated']": 2
+    },
+    "D Um Um Um": {
+      "Great-Aunt | true: ['unrelated']": 2
+    },
+    "S D Uf": {
+      "Brother-in-law | true: ['unrelated']": 2
+    },
+    "S D Um": {
+      "Sister-in-law | true: ['unrelated']": 2
+    },
+    "Uf D D Uf": {
+      "Cousin | true: ['unrelated']": 4
+    },
+    "Uf D D Um": {
+      "Cousin | true: ['unrelated']": 4
+    },
+    "Uf D Um": {
+      "Aunt | true: ['unrelated']": 4
+    },
+    "Uf D Um D": {
+      "Cousin | true: ['unrelated']": 8
+    },
+    "Uf D Um Uf": {
+      "Great-Uncle | true: ['unrelated']": 4
+    },
+    "Uf D Um Um": {
+      "Great-Aunt | true: ['unrelated']": 4
+    },
+    "Uf S D": {
+      "Brother-in-law | true: ['step_sibling']": 2,
+      "Sister-in-law | true: ['step_sibling']": 2
+    },
+    "Uf Uf D Um": {
+      "Great-Aunt | true: ['unrelated']": 4
+    },
+    "Uf Um D Uf": {
+      "Great-Uncle | true: ['unrelated']": 4
+    },
+    "Um D D Uf": {
+      "Cousin | true: ['unrelated']": 4
+    },
+    "Um D D Um": {
+      "Cousin | true: ['unrelated']": 4
+    },
+    "Um D Uf": {
+      "Uncle | true: ['unrelated']": 4
+    },
+    "Um D Uf D": {
+      "Cousin | true: ['unrelated']": 8
+    },
+    "Um D Uf Uf": {
+      "Great-Uncle | true: ['unrelated']": 4
+    },
+    "Um D Uf Um": {
+      "Great-Aunt | true: ['unrelated']": 4
+    },
+    "Um S D": {
+      "Brother-in-law | true: ['step_sibling']": 2,
+      "Sister-in-law | true: ['step_sibling']": 2
+    },
+    "Um Uf D Um": {
+      "Great-Aunt | true: ['unrelated']": 4
+    },
+    "Um Um D Uf": {
+      "Great-Uncle | true: ['unrelated']": 4
+    }
+  },
+  "tree_bad_shapes": {
+    "D D Uf": {
+      "Nephew | true: ['unrelated']": 4
+    },
+    "D D Uf Uf": {
+      "Cousin | true: ['unrelated']": 4
+    },
+    "D D Uf Um": {
+      "Cousin | true: ['unrelated']": 4
+    },
+    "D D Um": {
+      "Niece | true: ['unrelated']": 4
+    },
+    "D D Um Uf": {
+      "Cousin | true: ['unrelated']": 4
+    },
+    "D D Um Um": {
+      "Cousin | true: ['unrelated']": 4
+    },
+    "D S Uf": {
+      "Brother-in-law | true: ['co_parent_in_law']": 4
+    },
+    "D S Um": {
+      "Sister-in-law | true: ['co_parent_in_law']": 4
+    },
+    "D Uf": {
+      "Brother | true: ['unrelated']": 2
+    },
+    "D Uf D": {
+      "Nephew | true: ['unrelated']": 2,
+      "Niece | true: ['unrelated']": 2
+    },
+    "D Uf D Um": {
+      "Cousin | true: ['unrelated']": 4
+    },
+    "D Uf S": {
+      "Sister-in-law | true: ['unrelated']": 2
+    },
+    "D Uf Uf": {
+      "Uncle | true: ['unrelated']": 2
+    },
+    "D Uf Uf D": {
+      "Cousin | true: ['unrelated']": 4
+    },
+    "D Uf Uf Uf": {
+      "Great-Uncle | true: ['unrelated']": 2
+    },
+    "D Uf Uf Um": {
+      "Great-Aunt | true: ['unrelated']": 2
+    },
+    "D Uf Um": {
+      "Aunt | true: ['unrelated']": 2
+    },
+    "D Uf Um D": {
+      "Cousin | true: ['unrelated']": 4
+    },
+    "D Uf Um Uf": {
+      "Great-Uncle | true: ['unrelated']": 2
+    },
+    "D Uf Um Um": {
+      "Great-Aunt | true: ['unrelated']": 2
+    },
+    "D Um": {
+      "Sister | true: ['unrelated']": 2
+    },
+    "D Um D": {
+      "Nephew | true: ['unrelated']": 2,
+      "Niece | true: ['unrelated']": 2
+    },
+    "D Um D Uf": {
+      "Cousin | true: ['unrelated']": 4
+    },
+    "D Um S": {
+      "Brother-in-law | true: ['unrelated']": 2
+    },
+    "D Um Uf": {
+      "Uncle | true: ['unrelated']": 2
+    },
+    "D Um Uf D": {
+      "Cousin | true: ['unrelated']": 4
+    },
+    "D Um Uf Uf": {
+      "Great-Uncle | true: ['unrelated']": 2
+    },
+    "D Um Uf Um": {
+      "Great-Aunt | true: ['unrelated']": 2
+    },
+    "D Um Um": {
+      "Aunt | true: ['unrelated']": 2
+    },
+    "D Um Um D": {
+      "Cousin | true: ['unrelated']": 4
+    },
+    "D Um Um Uf": {
+      "Great-Uncle | true: ['unrelated']": 2
+    },
+    "D Um Um Um": {
+      "Great-Aunt | true: ['unrelated']": 2
+    },
+    "S D Uf": {
+      "Brother-in-law | true: ['unrelated']": 2
+    },
+    "S D Um": {
+      "Sister-in-law | true: ['unrelated']": 2
+    },
+    "Uf D D Uf": {
+      "Cousin | true: ['unrelated']": 4
+    },
+    "Uf D D Um": {
+      "Cousin | true: ['unrelated']": 4
+    },
+    "Uf D Um": {
+      "Aunt | true: ['unrelated']": 4
+    },
+    "Uf D Um D": {
+      "Cousin | true: ['unrelated']": 8
+    },
+    "Uf D Um Uf": {
+      "Great-Uncle | true: ['unrelated']": 4
+    },
+    "Uf D Um Um": {
+      "Great-Aunt | true: ['unrelated']": 4
+    },
+    "Uf S D": {
+      "Brother-in-law | true: ['step_sibling']": 2,
+      "Sister-in-law | true: ['step_sibling']": 2
+    },
+    "Uf S Uf": {
+      "Grandfather-in-law | true: ['step_grandparent']": 2
+    },
+    "Uf S Um": {
+      "Grandmother-in-law | true: ['step_grandparent']": 2
+    },
+    "Uf Uf D Um": {
+      "Great-Aunt | true: ['unrelated']": 4
+    },
+    "Uf Uf S": {
+      "Grandmother-in-law | true: ['step_grandparent']": 2
+    },
+    "Uf Um D Uf": {
+      "Great-Uncle | true: ['unrelated']": 4
+    },
+    "Uf Um S": {
+      "Grandfather-in-law | true: ['step_grandparent']": 2
+    },
+    "Um D D Uf": {
+      "Cousin | true: ['unrelated']": 4
+    },
+    "Um D D Um": {
+      "Cousin | true: ['unrelated']": 4
+    },
+    "Um D Uf": {
+      "Uncle | true: ['unrelated']": 4
+    },
+    "Um D Uf D": {
+      "Cousin | true: ['unrelated']": 8
+    },
+    "Um D Uf Uf": {
+      "Great-Uncle | true: ['unrelated']": 4
+    },
+    "Um D Uf Um": {
+      "Great-Aunt | true: ['unrelated']": 4
+    },
+    "Um S D": {
+      "Brother-in-law | true: ['step_sibling']": 2,
+      "Sister-in-law | true: ['step_sibling']": 2
+    },
+    "Um S Uf": {
+      "Grandfather-in-law | true: ['step_grandparent']": 2
+    },
+    "Um S Um": {
+      "Grandmother-in-law | true: ['step_grandparent']": 2
+    },
+    "Um Uf D Um": {
+      "Great-Aunt | true: ['unrelated']": 4
+    },
+    "Um Uf S": {
+      "Grandmother-in-law | true: ['step_grandparent']": 2
+    },
+    "Um Um D Uf": {
+      "Great-Uncle | true: ['unrelated']": 4
+    },
+    "Um Um S": {
+      "Grandfather-in-law | true: ['step_grandparent']": 2
+    }
+  }
+}

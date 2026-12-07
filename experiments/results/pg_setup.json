@@ -1,0 +1,30 @@
+{
+  "counts": {
+    "citizens": 5130495,
+    "has_father": 4347936,
+    "has_mother": 4347936,
+    "married_to": 1466062,
+    "edge_rows": 20323868
+  },
+  "table_sizes": {
+    "citizen": "1358 MB",
+    "edge": "2130 MB",
+    "marriage": "198 MB"
+  },
+  "settings": {
+    "effective_cache_size": "5242888kB",
+    "jit": "on",
+    "max_parallel_workers_per_gather": "2",
+    "random_page_cost": "1.1",
+    "server_version": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "shared_buffers": "2621448kB",
+    "work_mem": "65536kB"
+  },
+  "seconds": {
+    "copy": 10.6,
+    "citizen": 26.0,
+    "marriage": 14.1,
+    "edge": 34.2,
+    "vacuum_analyze": 4.8
+  }
+}

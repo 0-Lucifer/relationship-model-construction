@@ -43,13 +43,13 @@ The frontend has no build step. D3 v7 is included in `static/vendor/`, so the ap
    pip install flask neo4j
    ```
 
-2. **Start Neo4j and set the connection.** The connection settings are constants at the top of three files. Change them to match your Neo4j instance, including your own password:
+2. **Start Neo4j and store its password.** The password is not kept in the code. Either set the `NEO4J_PASSWORD` environment variable, or run this once and type it in:
 
-   | File | Constants |
-   |---|---|
-   | `app.py` | `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASS`, `NEO4J_DB` |
-   | `neo4j_import.py` | `URI`, `USERNAME`, `PASSWORD`, `DATABASE` |
-   | `validate_data.py` | `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASS`, `NEO4J_DB` |
+   ```bash
+   python access.py init              # writes instance/config.json (git-ignored)
+   ```
+
+   The other connection settings (URI, user, database) are constants at the top of `app.py`, `neo4j_import.py` and `validate_data.py`.
 
    The defaults point to a local Neo4j on port 7687, user `neo4j`, database `neo4j`. `app.py` uses `neo4j://127.0.0.1:7687` on purpose. On Windows, `localhost` tries IPv6 (`::1`) first and Neo4j listens on IPv4 only, so every new driver connection waits about 2 seconds before falling back (measured: 2,068 ms against 7 ms).
 
@@ -69,11 +69,14 @@ The frontend has no build step. D3 v7 is included in `static/vendor/`, so the ap
 
    The importer uses `MERGE` and a unique constraint on `nid`, so running it again does not create duplicates.
 
-5. **Run the app.**
+5. **Create a sign-in account and run the app.** Every API call needs a signed-in user with one of three roles: `registrar` (sees whole records), `auditor` (no BRN, blood group, religion or addresses) or `viewer` (also no exact birth date, no inheritors or audit, and search by complete NID only).
 
    ```bash
+   python access.py add-user alice registrar   # asks for a password (10+ characters)
    python app.py
    ```
+
+   Every request is written to `instance/access.log`; `python access.py verify-log` checks that no line was edited or removed. Set `BDCL_DEBUG=1` to turn the Flask debugger on for local development.
 
    Then open **http://127.0.0.1:5000**. On Windows, use `127.0.0.1` rather than `localhost`. `localhost` tries IPv6 (`::1`) first, the Flask development server listens on IPv4 only, and every request then waits about 2 seconds before falling back.
 
@@ -112,6 +115,8 @@ This works only when the full dataset is already in Neo4j.
 | `neo4j_import.py` | Loads a CSV into Neo4j (takes an optional CSV file name) |
 | `inject_multiple_marriages.py` | Adds multiple-marriage families to an existing CSV and writes a delta file |
 | `validate_data.py` | Read-only checks that the data in Neo4j follows the rules |
+| `access.py` | Sign-in, roles, field masking, rate limits and the hash-chained access log |
+| `experiments/` | Scripts behind the evaluation: PostgreSQL baseline, classifier validation against ground truth, planted-error audit test, access-policy test |
 | `templates/index.html` | The app shell: top bar and the five views |
 | `static/js/app.js` | Routing, search, graph rendering, relationship table, finder, inheritors and birth audit |
 | `static/css/style.css` | Styling (dark violet theme) |
@@ -148,6 +153,8 @@ Multiple wives are stored in the single `spouse_nid` column, separated by pipes 
 
 `get_family_tree` collects the person's neighbourhood from Neo4j. `_compute_all_relationships` then walks it breadth-first from the searched person and names each relative with `_label_from_path`. Marriage-based roles (co-wife, step-parent, half-sibling) are checked first by `_marriage_label`, which looks at the order of the hops. A parents map (`{nid: {father, mother}}`) is what separates full siblings from half siblings, and step-parents from in-laws.
 
+Every other name comes from `_kinship_label`, which reads the order of the hops, not just how many of each kind there are. A blood relative is named only when the path climbs straight up and then straight down. An in-law is named only when the path matches one of the exact sequences in `_MARRIAGE_SHAPES`. Any other path gets a generic description such as `Related (1 gen up, 2 gen down, 1 marriage link)`. An earlier version counted hops, and it called a child's spouse's parent a brother-in-law, because that path has the same three hops as a spouse's sibling in a different order.
+
 ### The graph and the table show different sets
 
 The graph shows close family only: the direct line up and down, siblings, spouses, co-wives and step-parents. Uncles, aunts, cousins, nephews and nieces are fetched but kept off the graph by the `GRAPH_HIDE` pattern in `app.js`. They appear in the relationship table. This keeps large trees readable. In a typical Generation 3 tree of 37 people, 14 are drawn.
@@ -181,26 +188,39 @@ All endpoints use `GET` and return JSON.
 
 ## Results
 
-These were measured on a local machine with the full dataset loaded: 5,130,495 citizens and 10,161,934 relationships. Times are warm medians.
+All figures come from the scripts in `experiments/`, run on one laptop against the full dataset: 5,130,495 citizens and 10,161,934 relationships.
 
-| Operation | Time |
-|---|---|
-| Search by NID prefix | 13.0 ms |
-| Citizen profile | 13.8 ms |
-| Relationship, 2 / 3 / 4 hops | 22.6 / 26.7 / 37.6 ms |
-| Inheritors (28 children) | 29.6 ms |
-| Birth audit (7 children) | 30.2 ms |
-| Family tree, typical (20–37 people) | 44–48 ms |
-| Family tree, large (83–97 people) | 86–90 ms |
-| Name search, no match | 2,894 ms |
+### Neo4j against PostgreSQL
 
-Across 20 sampled trees the app produced 22 distinct relationship labels, and every known test pair was labelled correctly.
+The same records were loaded into PostgreSQL 17, with indexed parent columns and a two-direction edge table. Each database ran alone in Docker with a 5 GB memory cap. Both returned the same answers for all 2,420 test inputs. Times are median database round trips in milliseconds from one Python client, with a warm cache.
+
+| Operation | Neo4j | PostgreSQL |
+|---|---|---|
+| Citizen profile | 1.68 | 0.47 |
+| Search by NID prefix | 1.89 | 0.56 |
+| Inheritors | 1.31 | 0.45 |
+| Birth audit | 1.20 | 0.45 |
+| Family tree (10 queries) | 12.19 | 5.31 |
+| Name search, no match | 1,258 | 1,707 |
+| Shortest path, 2 hops | 1.25 | 2.02 |
+| Shortest path, 12 hops | 1.96 | 4.58 |
+| Shortest path, 20 hops | 5.18 | 39.95 |
+
+PostgreSQL was faster on everything that stays inside one family. Neo4j was faster only on long paths between two people. The PostgreSQL path figures use a hand-written bidirectional search in PL/pgSQL. A plain recursive query was the fastest method up to four hops, took 3.9 seconds at 12 hops and timed out at 14.
+
+### Relationship labels
+
+`experiments/oracle.py` works out the true relationship from the raw CSV without using Neo4j or any code from `app.py`. On 234,192 sampled lookups the hop-counting version of the labeller gave 9,252 wrong names, all of them co-parents-in-law called brother- or sister-in-law. With the order-based rules, all 153,059 lookups in 22 named classes were right and the remaining 81,133 received the generic description. All 59,893 expected family-tree members were returned with the right label.
+
+### Birth audit
+
+The dataset cannot trigger the audit, so 2,160 test households with known errors were loaded into a separate copy of the graph. The 270-day rule caught 438 of 900 planted errors (48.7%). It caught every duplicate dated 1 to 269 days from the original and none of the same-day duplicates, which it reads as twins. It also flagged some legitimate cases: twins born either side of midnight, and 59 of 100 preterm births that followed a previous birth closely.
 
 ## Known limitations
 
-- **Name search reads every record.** It uses `CONTAINS` without a full-text index, so a search with no match takes about 3 seconds. A Neo4j full-text index on `full_name` would fix this.
+- **Name search reads every record.** It uses `CONTAINS` without a full-text index, so a search with no match takes more than a second. A Neo4j full-text index on `full_name` would fix this.
 - **The birth audit cannot flag anything in the current data.** The generator gives every child a birthday of 15 June with whole-year gaps, so the smallest non-zero gap is 365 days. The same cause makes same-day "twins" too common (11.3% of consecutive sibling pairs).
-- **This is a local research prototype.** The connection settings are hardcoded in three files, Flask runs with `debug=True`, and there is no authentication or rate limiting. Do not expose it to the internet as it is.
+- **This is a local research prototype.** Access control is minimal: there is no HTTPS, no encryption at rest and no second factor, and rate limits and the access log live in one server process. Do not expose it to the internet as it is.
 
 ## License
 

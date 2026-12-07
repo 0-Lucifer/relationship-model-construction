@@ -1,0 +1,29 @@
+{
+  "pairs": 500,
+  "seed": 5,
+  "cap": 60,
+  "connected_within_cap": 373,
+  "not_connected_within_cap": 127,
+  "median_hops": 21,
+  "min_hops": 14,
+  "max_hops": 27,
+  "within_20_hops": 137,
+  "share_within_20_hops": 0.274,
+  "histogram": {
+    "14": 3,
+    "15": 4,
+    "16": 10,
+    "17": 14,
+    "18": 19,
+    "19": 34,
+    "20": 53,
+    "21": 79,
+    "22": 62,
+    "23": 56,
+    "24": 26,
+    "25": 7,
+    "26": 4,
+    "27": 2
+  },
+  "seconds": 199.8
+}

@@ -8,12 +8,20 @@ Features:
   - Relationship Finder
 """
 
+import os
+
 from flask import Flask, jsonify, render_template, request
-from neo4j import GraphDatabase
+from neo4j import GraphDatabase, READ_ACCESS
 from collections import defaultdict, deque
 from datetime import datetime
 
+import access
+
 app = Flask(__name__)
+
+# Sign-in, roles, field masking and the access log all live in access.py.
+# Every /api/ route below is refused unless access.PERMISSIONS lists it.
+access.init_app(app)
 
 # database connection settings
 # Use 127.0.0.1, not localhost. On Windows `localhost` resolves to IPv6 (::1)
@@ -23,10 +31,17 @@ app = Flask(__name__)
 # showed up as random multi-second stalls.
 NEO4J_URI = "neo4j://127.0.0.1:7687"
 NEO4J_USER = "neo4j"
-NEO4J_PASS = "913913913"   # change this if your local neo4j password is different
+# The password is not kept in the code: it comes from the NEO4J_PASSWORD
+# environment variable or from instance/config.json (see access.py).
+NEO4J_PASS = access.load_config()["NEO4J_PASSWORD"]
 NEO4J_DB   = "neo4j"
 
 driver = GraphDatabase.driver(NEO4J_URI, auth=(NEO4J_USER, NEO4J_PASS))
+
+
+def _db():
+    """A read-only session: nothing this application does writes to the graph."""
+    return driver.session(database=NEO4J_DB, default_access_mode=READ_ACCESS)
 
 
 def _node_to_dict(node):
@@ -39,7 +54,7 @@ def _node_to_dict(node):
 @app.route("/api/citizen/<nid>")
 def get_citizen(nid):
     """Return the full profile for a single citizen."""
-    with driver.session(database=NEO4J_DB) as session:
+    with _db() as session:
         result = session.run(
             "MATCH (c:Citizen {nid: $nid}) RETURN c", nid=nid
         )
@@ -60,7 +75,7 @@ def get_family_tree(nid):
       - Spouse
       - Cousins     (children of parent's siblings)
     """
-    with driver.session(database=NEO4J_DB) as session:
+    with _db() as session:
 
         # fetch the root citizen first
         root_rec = session.run(
@@ -326,7 +341,7 @@ def find_relationship(nid1, nid2):
     if nid1 == nid2:
         return jsonify({"error": "Both NIDs are the same person. Enter two different NIDs."}), 400
 
-    with driver.session(database=NEO4J_DB) as session:
+    with _db() as session:
 
         # Verify both citizens exist
         for check_nid in [nid1, nid2]:
@@ -428,98 +443,26 @@ def _classify_relationship(nid1, nid2, path_nodes, path_rels, parents=None):
             nid2_gender = n.get("gender", "")
             break
 
-    # pattern matching to figure out the relationship based on the path moves
+    # counts are only used to describe a path that has no name
     ups = sum(1 for m in moves if m[0] == "UP")
     downs = sum(1 for m in moves if m[0] == "DOWN")
     spouses = sum(1 for m in moves if m[0] == "SPOUSE")
+    is_male = (nid2_gender == "M")
 
     # Multiple marriages get named first (see _marriage_label).
     parents = parents or {}
-    married = _marriage_label(moves, nid2_gender == "M",
-                              parents.get(nid1), parents.get(nid2))
+    married = _marriage_label(moves, is_male, parents.get(nid1), parents.get(nid2))
     if married:
         return married
 
-    # Direct parent
-    if len(moves) == 1 and moves[0][0] == "UP":
-        if moves[0][1] == "HAS_FATHER":
-            return "Father"
-        else:
-            return "Mother"
-
-    # Direct child
-    if len(moves) == 1 and moves[0][0] == "DOWN":
-        return "Son" if nid2_gender == "M" else "Daughter"
-
     # Spouse
     if len(moves) == 1 and moves[0][0] == "SPOUSE":
-        return "Spouse (Husband)" if nid2_gender == "M" else "Spouse (Wife)"
+        return "Spouse (Husband)" if is_male else "Spouse (Wife)"
 
-    # Grandparent (2 ups)
-    if ups == 2 and downs == 0 and spouses == 0:
-        return "Grandfather" if nid2_gender == "M" else "Grandmother"
-
-    # Grandchild (2 downs)
-    if downs == 2 and ups == 0 and spouses == 0:
-        return "Grandson" if nid2_gender == "M" else "Granddaughter"
-
-    # Great-grandparent (3 ups)
-    if ups == 3 and downs == 0 and spouses == 0:
-        return "Great-Grandfather" if nid2_gender == "M" else "Great-Grandmother"
-
-    # Great-grandchild (3 downs)
-    if downs == 3 and ups == 0 and spouses == 0:
-        return "Great-Grandson" if nid2_gender == "M" else "Great-Granddaughter"
-
-    # Sibling (1 up + 1 down, no spouse)
-    if ups == 1 and downs == 1 and spouses == 0:
-        return "Brother" if nid2_gender == "M" else "Sister"
-
-    # Uncle/Aunt (2 ups + 1 down, no spouse)
-    if ups == 2 and downs == 1 and spouses == 0:
-        return "Uncle" if nid2_gender == "M" else "Aunt"
-
-    # Nephew/Niece (1 up + 2 downs, no spouse)
-    if ups == 1 and downs == 2 and spouses == 0:
-        return "Nephew" if nid2_gender == "M" else "Niece"
-
-    # Cousin (2 ups + 2 downs, no spouse)
-    if ups == 2 and downs == 2 and spouses == 0:
-        return "Cousin"
-
-    # Second cousin (3 ups + 3 downs, no spouse)
-    if ups == 3 and downs == 3 and spouses == 0:
-        return "Second Cousin"
-
-    # Spouse's parent (spouse + 1 up) → Father-in-law / Mother-in-law
-    if spouses == 1 and ups == 1 and downs == 0:
-        return "Father-in-law" if nid2_gender == "M" else "Mother-in-law"
-
-    # Spouse's sibling's area (spouse + ups + downs)
-    if spouses == 1 and ups == 1 and downs == 1:
-        return "Brother-in-law" if nid2_gender == "M" else "Sister-in-law"
-
-    # Child's spouse (1 down + spouse)
-    if spouses == 1 and downs == 1 and ups == 0:
-        return "Son-in-law" if nid2_gender == "M" else "Daughter-in-law"
-
-    # Great-uncle/aunt (3 ups + 1 down)
-    if ups == 3 and downs == 1 and spouses == 0:
-        return "Great-Uncle" if nid2_gender == "M" else "Great-Aunt"
-
-    # General: more ups than downs → some ancestor relation
-    if ups > 0 and downs == 0 and spouses == 0:
-        gen = ups
-        prefix = "Great-" * (gen - 2) if gen > 2 else ""
-        base = "Grandfather" if nid2_gender == "M" else "Grandmother"
-        return f"{prefix}{base}" if gen > 1 else ("Father" if nid2_gender == "M" else "Mother")
-
-    # General: more downs than ups
-    if downs > 0 and ups == 0 and spouses == 0:
-        gen = downs
-        prefix = "Great-" * (gen - 2) if gen > 2 else ""
-        base = "Grandson" if nid2_gender == "M" else "Granddaughter"
-        return f"{prefix}{base}" if gen > 1 else ("Son" if nid2_gender == "M" else "Daughter")
+    # Everything else is named from the ORDER of the moves (see _kinship_label).
+    label = _kinship_label(moves, is_male)
+    if label:
+        return label
 
     # Fallback: describe the path
     return f"Related ({ups} gen up, {downs} gen down, {spouses} marriage link{'s' if spouses > 1 else ''})"
@@ -623,86 +566,14 @@ def _label_from_path(moves, target_gender, root_parents=None, target_parents=Non
     if married:
         return married
 
-    # direct relationships (only 1 step away)
-
-    if total == 1:
-        if moves[0][0] == "UP":
-            if moves[0][1] == "HAS_FATHER":
-                return "Father"
-            return "Mother"
-        if moves[0][0] == "DOWN":
-            return "Son" if is_male else "Daughter"
-        if moves[0][0] == "SPOUSE":
-            return "Husband" if is_male else "Wife"
-
-    # pure ancestor path (only going up)
-
-    if ups > 0 and downs == 0 and spouses == 0:
-        if ups == 2:
-            return "Grandfather" if is_male else "Grandmother"
-        if ups == 3:
-            return "Great-Grandfather" if is_male else "Great-Grandmother"
-        if ups >= 4:
-            prefix = "Great-" * (ups - 2)
-            return prefix + ("Grandfather" if is_male else "Grandmother")
-
-    # pure descendant path (only going down)
-
-    if downs > 0 and ups == 0 and spouses == 0:
-        if downs == 2:
-            return "Grandson" if is_male else "Granddaughter"
-        if downs == 3:
-            return "Great-Grandson" if is_male else "Great-Granddaughter"
-        if downs >= 4:
-            prefix = "Great-" * (downs - 2)
-            return prefix + ("Grandson" if is_male else "Granddaughter")
-
-    # siblings (up to a parent, then down to a child)
-
-    if ups == 1 and downs == 1 and spouses == 0:
-        return "Brother" if is_male else "Sister"
-
-    # uncle or aunt (up to grandparents, then down to their child)
-
-    if ups == 2 and downs == 1 and spouses == 0:
-        return "Uncle" if is_male else "Aunt"
-
-    # nephew or niece
-
-    if ups == 1 and downs == 2 and spouses == 0:
-        return "Nephew" if is_male else "Niece"
-
-    # cousin
-
-    if ups == 2 and downs == 2 and spouses == 0:
-        return "Cousin"
-
-    # great-uncle or great-aunt
-
-    if ups == 3 and downs == 1 and spouses == 0:
-        return "Great-Uncle" if is_male else "Great-Aunt"
-
-    # second cousin
-
-    if ups == 3 and downs == 3 and spouses == 0:
-        return "Second Cousin"
-
-    # in-law relationships involving a spouse link
-
-    if spouses == 1 and ups == 1 and downs == 0:
-        return "Father-in-law" if is_male else "Mother-in-law"
-
-    if spouses == 1 and ups == 0 and downs == 1:
-        return "Son-in-law" if is_male else "Daughter-in-law"
-
-    if spouses == 1 and ups == 1 and downs == 1:
-        return "Brother-in-law" if is_male else "Sister-in-law"
-
-    if spouses == 1 and ups == 2 and downs == 0:
-        return "Grandfather-in-law" if is_male else "Grandmother-in-law"
-
-    if spouses == 1 and ups == 0 and downs == 0:
+    # spouse
+    if total == 1 and moves[0][0] == "SPOUSE":
         return "Husband" if is_male else "Wife"
+
+    # everything else is named from the ORDER of the moves (see _kinship_label)
+    label = _kinship_label(moves, is_male)
+    if label:
+        return label
 
     # generic fallback if we don't have a specific label
 
@@ -714,6 +585,77 @@ def _label_from_path(moves, target_gender, root_parents=None, target_parents=Non
     if spouses > 0:
         parts.append(str(spouses) + " marriage")
     return "Related (" + ", ".join(parts) + ")"
+
+
+# ---------------------------------------------------------------------------
+# Naming a path from the order of its moves
+# ---------------------------------------------------------------------------
+# Counting the moves is not enough to name a relationship. "Down, across, up"
+# (my child's spouse's parent) and "across, up, down" (my spouse's sibling)
+# both hold one move of each kind, and only the second is a brother- or
+# sister-in-law. Validation against ground truth built from the CSV found the
+# first being labelled as the second, and a small-family test found more
+# shapes of the same kind (for example "down, up" called a sibling). So a name
+# is given only to a path with the right shape:
+#
+#   blood      straight up i generations, then straight down j
+#   by marriage  one of the exact sequences in _MARRIAGE_SHAPES
+#
+# Any other path keeps the generic "Related (...)" description.
+
+_COLLATERAL = {
+    (1, 1): ("Brother", "Sister"),
+    (2, 1): ("Uncle", "Aunt"),
+    (1, 2): ("Nephew", "Niece"),
+    (2, 2): ("Cousin", "Cousin"),
+    (3, 1): ("Great-Uncle", "Great-Aunt"),
+    (3, 3): ("Second Cousin", "Second Cousin"),
+}
+
+_MARRIAGE_SHAPES = {
+    ("SPOUSE", "UP"): ("Father-in-law", "Mother-in-law"),               # spouse's parent
+    ("DOWN", "SPOUSE"): ("Son-in-law", "Daughter-in-law"),              # child's spouse
+    ("SPOUSE", "UP", "DOWN"): ("Brother-in-law", "Sister-in-law"),      # spouse's sibling
+    ("UP", "DOWN", "SPOUSE"): ("Brother-in-law", "Sister-in-law"),      # sibling's spouse
+    ("SPOUSE", "UP", "UP"): ("Grandfather-in-law", "Grandmother-in-law"),
+    ("DOWN", "SPOUSE", "UP"): ("Co-Father-in-law", "Co-Mother-in-law"), # child's spouse's parent
+    ("UP", "SPOUSE", "DOWN"): ("Step-Brother", "Step-Sister"),          # step-parent's child
+}
+
+
+def _kinship_label(moves, is_male):
+    """
+    Name the person at the end of a shortest path from the order of its moves.
+    Each move is a tuple whose first item is 'UP', 'DOWN' or 'SPOUSE' and whose
+    second item is the relationship type. Returns None when the shape has no name.
+    """
+    steps = [move[0] for move in moves]
+    total = len(steps)
+
+    ups = 0
+    while ups < total and steps[ups] == "UP":
+        ups += 1
+    downs = 0
+    while ups + downs < total and steps[ups + downs] == "DOWN":
+        downs += 1
+
+    if total and ups + downs == total:
+        # blood: up to a common ancestor, then down
+        if downs == 0:
+            if ups == 1:
+                return "Father" if moves[0][1] == "HAS_FATHER" else "Mother"
+            prefix = "Great-" * (ups - 2)
+            return prefix + ("Grandfather" if is_male else "Grandmother")
+        if ups == 0:
+            if downs == 1:
+                return "Son" if is_male else "Daughter"
+            prefix = "Great-" * (downs - 2)
+            return prefix + ("Grandson" if is_male else "Granddaughter")
+        names = _COLLATERAL.get((ups, downs))
+        return (names[0] if is_male else names[1]) if names else None
+
+    names = _MARRIAGE_SHAPES.get(tuple(steps))
+    return (names[0] if is_male else names[1]) if names else None
 
 
 # ---------------------------------------------------------------------------
@@ -818,7 +760,7 @@ def search_citizens():
     if not q or len(q) < 2:
         return jsonify([])
 
-    with driver.session(database=NEO4J_DB) as session:
+    with _db() as session:
         # Optimization: If the query is purely numeric, it's an NID search.
         # By separating this from the OR clause, Neo4j can instantly use the B-Tree index.
         if q.isdigit():
@@ -845,7 +787,7 @@ def search_citizens():
 @app.route("/api/inheritors/<nid>")
 def get_inheritors(nid):
     """Return all children of a citizen — i.e. anyone whose father or mother is this NID."""
-    with driver.session(database=NEO4J_DB) as session:
+    with _db() as session:
         # verify the citizen exists
         root_rec = session.run(
             "MATCH (c:Citizen {nid: $nid}) RETURN c.full_name AS name", nid=nid
@@ -883,7 +825,7 @@ def birth_audit(father_nid, mother_nid):
       - gap < MIN_BIRTH_GAP_DAYS → 🚩 flagged
       - gap >= MIN_BIRTH_GAP_DAYS → ✅ normal
     """
-    with driver.session(database=NEO4J_DB) as session:
+    with _db() as session:
         # verify both parents exist
         for label, check_nid in [("Father", father_nid), ("Mother", mother_nid)]:
             rec = session.run(
@@ -931,6 +873,11 @@ def birth_audit(father_nid, mother_nid):
             except (ValueError, TypeError):
                 continue
         return None
+
+    # Order by the parsed date, not by the stored text. As text, "05/03/1992"
+    # sorts before "1988-06-15", which gave negative gaps and false flags
+    # (found by experiments/eval_audit.py). Unreadable dates go last.
+    children.sort(key=lambda c: _parse_dob(c.get("dob", "")) or datetime.max)
 
     flags = []
     twins_count = 0
@@ -1003,7 +950,7 @@ def get_stats():
     Both counts come straight from Neo4j's count store, so this stays
     instant however large the graph is.
     """
-    with driver.session(database=NEO4J_DB) as session:
+    with _db() as session:
         citizens = session.run(
             "MATCH (c:Citizen) RETURN count(c) AS n"
         ).single()["n"]
@@ -1027,4 +974,6 @@ if __name__ == "__main__":
     # felt slow to build). Hitting 127.0.0.1 directly skips that failover.
     print("Starting Family Tree Visualization Server...")
     print("Open http://127.0.0.1:5000 in your browser  (use 127.0.0.1, not localhost)")
-    app.run(debug=True, port=5000)
+    # The debugger lets anyone who reaches the page run code, so it is off
+    # unless BDCL_DEBUG=1 is set for local development.
+    app.run(debug=os.environ.get("BDCL_DEBUG") == "1", port=5000)

@@ -1,0 +1,123 @@
+{
+  "checks": 2506,
+  "failures": [],
+  "records_checked": 316,
+  "routes": {
+    "stats": [
+      200,
+      200,
+      200
+    ],
+    "citizen": [
+      200,
+      200,
+      200
+    ],
+    "family-tree": [
+      200,
+      200,
+      200
+    ],
+    "relationship": [
+      200,
+      200,
+      200
+    ],
+    "search-exact": [
+      200,
+      200,
+      200
+    ],
+    "search-prefix": [
+      200,
+      200,
+      403
+    ],
+    "search-name": [
+      200,
+      200,
+      403
+    ],
+    "inheritors": [
+      200,
+      200,
+      403
+    ],
+    "birth-audit": [
+      200,
+      200,
+      403
+    ]
+  },
+  "fields": {
+    "nid": [
+      "full",
+      "full",
+      "full"
+    ],
+    "full_name": [
+      "full",
+      "full",
+      "full"
+    ],
+    "gender": [
+      "full",
+      "full",
+      "full"
+    ],
+    "dob": [
+      "full",
+      "full",
+      "year"
+    ],
+    "brn": [
+      "full",
+      null,
+      null
+    ],
+    "blood_group": [
+      "full",
+      null,
+      null
+    ],
+    "religion": [
+      "full",
+      null,
+      null
+    ],
+    "perm_address": [
+      "full",
+      null,
+      null
+    ],
+    "pres_address": [
+      "full",
+      null,
+      null
+    ]
+  },
+  "roles": [
+    "registrar",
+    "auditor",
+    "viewer"
+  ],
+  "log_entries": 118,
+  "cost_per_request": {
+    "citizen/registrar": {
+      "request_ms": 1.504,
+      "access_control_ms": 0.372
+    },
+    "citizen/viewer": {
+      "request_ms": 1.671,
+      "access_control_ms": 0.392
+    },
+    "family-tree/registrar": {
+      "request_ms": 11.379,
+      "access_control_ms": 0.905
+    },
+    "family-tree/viewer": {
+      "request_ms": 11.265,
+      "access_control_ms": 0.943
+    }
+  }
+}

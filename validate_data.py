@@ -12,10 +12,12 @@ prints a pass/fail report. Run it after neo4j_import.py:
 import time
 from neo4j import GraphDatabase
 
+from access import load_config
+
 # same connection settings as app.py
 NEO4J_URI = "neo4j://localhost:7687"
 NEO4J_USER = "neo4j"
-NEO4J_PASS = "913913913"
+NEO4J_PASS = load_config()["NEO4J_PASSWORD"]   # from the environment or instance/config.json
 NEO4J_DB = "neo4j"
 
 driver = GraphDatabase.driver(NEO4J_URI, auth=(NEO4J_USER, NEO4J_PASS))

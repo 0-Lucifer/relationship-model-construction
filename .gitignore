@@ -23,3 +23,14 @@ graphify-out/
 
 # Claude Code personal settings
 .claude/settings.local.json
+
+# Local secrets, users and access log for the access-control layer
+instance/
+
+# Experiment caches and logs (result summaries are JSON and are tracked)
+*.log
+*.db
+*.npz
+
+# compiled paper (thesis documents stay out of git)
+IEEE_Paper*.pdf

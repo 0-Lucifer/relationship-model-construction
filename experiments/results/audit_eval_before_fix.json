@@ -1,0 +1,126 @@
+{
+  "seed": 7,
+  "min_gap_days": 270,
+  "seconds": 15.9,
+  "records_loaded": 12730,
+  "summary": {
+    "households": 2160,
+    "with_error": 900,
+    "without_error": 1260,
+    "planted_records": 900,
+    "caught": 438,
+    "recall": 0.4867,
+    "false_alarm_households": 140,
+    "false_alarm_rate": 0.1111,
+    "flagged_households_with_error": 438,
+    "precision_at_test_mix": 0.7578,
+    "precision_if_share_with_error": {
+      "0.1": 0.3274,
+      "0.01": 0.0424,
+      "0.001": 0.0044
+    },
+    "false_alarm_rate_ordinary_only": 0.0
+  },
+  "by_kind": {
+    "ok_mixed_format": {
+      "households": 60,
+      "flagged": 41,
+      "negative_gap": 41
+    },
+    "ok_ordinary": {
+      "households": 900,
+      "flagged": 0,
+      "negative_gap": 0
+    },
+    "dup_near": {
+      "households": 150,
+      "flagged": 150,
+      "negative_gap": 0,
+      "planted": 150,
+      "caught": 150
+    },
+    "dup_no_mother": {
+      "households": 100,
+      "flagged": 0,
+      "negative_gap": 0,
+      "planted": 100,
+      "not_listed": 100
+    },
+    "dup_same_day": {
+      "households": 150,
+      "flagged": 0,
+      "negative_gap": 0,
+      "planted": 150,
+      "seen_as_twins": 150
+    },
+    "ghost_child": {
+      "households": 100,
+      "flagged": 48,
+      "negative_gap": 0,
+      "planted": 100,
+      "passed_as_normal": 52,
+      "caught": 48
+    },
+    "ok_twins": {
+      "households": 120,
+      "flagged": 0,
+      "negative_gap": 0
+    },
+    "wrong_date": {
+      "households": 100,
+      "flagged": 11,
+      "negative_gap": 0,
+      "planted": 100,
+      "passed_as_normal": 89,
+      "caught": 11
+    },
+    "dup_year_shift": {
+      "households": 100,
+      "flagged": 32,
+      "negative_gap": 0,
+      "planted": 100,
+      "caught": 32,
+      "passed_as_normal": 68
+    },
+    "dup_mid": {
+      "households": 100,
+      "flagged": 100,
+      "negative_gap": 0,
+      "planted": 100,
+      "caught": 100
+    },
+    "ok_gap_269": {
+      "households": 20,
+      "flagged": 20,
+      "negative_gap": 0
+    },
+    "ok_gap_270": {
+      "households": 20,
+      "flagged": 0,
+      "negative_gap": 0
+    },
+    "ok_gap_271": {
+      "households": 20,
+      "flagged": 0,
+      "negative_gap": 0
+    },
+    "ok_short_interval": {
+      "households": 100,
+      "flagged": 59,
+      "negative_gap": 0
+    },
+    "dup_day_month_swap": {
+      "households": 100,
+      "flagged": 97,
+      "negative_gap": 0,
+      "planted": 100,
+      "caught": 97,
+      "passed_as_normal": 3
+    },
+    "ok_twins_midnight": {
+      "households": 20,
+      "flagged": 20,
+      "negative_gap": 0
+    }
+  }
+}

@@ -25,7 +25,7 @@
     <script src="/static/js/app.js" defer></script>
 </head>
 
-<body data-route="home">
+<body data-route="home" data-auth="pending">
 
     <!-- Icon sprite (stroke icons, drawn with currentColor) -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -50,6 +50,8 @@
             <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></symbol>
             <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
             <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0" /></symbol>
+            <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></symbol>
+            <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></symbol>
             <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></symbol>
         </defs>
     </svg>
@@ -88,7 +90,36 @@
             <span class="db-dot"></span>
             <span class="db-text" id="dbStatusText">Connecting…</span>
         </div>
+
+        <!-- Who is signed in, and with which role -->
+        <div class="user-chip" id="userChip" hidden>
+            <span class="role-badge" id="roleBadge"></span>
+            <span class="user-name" id="userName"></span>
+            <button type="button" class="user-out" id="signOut" title="Sign out" aria-label="Sign out">
+                <svg class="ic" aria-hidden="true"><use href="#i-logout" /></svg>
+            </button>
+        </div>
     </header>
+
+    <!-- SIGN-IN: shown until a session exists; the pages below stay hidden -->
+    <section class="auth" id="authView" hidden aria-labelledby="authTitle">
+        <form class="auth-card" id="authForm" novalidate>
+            <span class="brand-mark auth-mark"><svg class="ic" aria-hidden="true"><use href="#i-lock" /></svg></span>
+            <h1 id="authTitle">Sign in</h1>
+            <p class="auth-text">Citizen records are restricted. What you can open depends on your role.</p>
+            <div class="field">
+                <div class="field-top"><label for="authUser">User name</label></div>
+                <input type="text" id="authUser" autocomplete="username" spellcheck="false" autocapitalize="none">
+            </div>
+            <div class="field">
+                <div class="field-top"><label for="authPass">Password</label></div>
+                <input type="password" id="authPass" autocomplete="current-password">
+            </div>
+            <p class="auth-error" id="authError" role="alert" hidden></p>
+            <button class="btn btn-primary" type="submit" id="authSubmit"><span>Sign in</span></button>
+            <p class="auth-foot">Every request is recorded in the access log.</p>
+        </form>
+    </section>
 
     <main id="main">
 

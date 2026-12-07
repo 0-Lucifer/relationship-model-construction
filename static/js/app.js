@@ -111,6 +111,7 @@
     try { body = await res.json(); } catch (err) { if (isAbort(err)) throw err; }
     if (key && inflight[key] === ctrl) delete inflight[key];
     if (!res.ok) {
+      if (res.status === 401) Auth.expired();
       const fallback = res.status >= 500
         ? 'The server hit an error (HTTP ' + res.status + '). Check that Neo4j is running.'
         : 'Request failed (HTTP ' + res.status + ').';
@@ -170,7 +171,97 @@
           + '<i class="' + gClass(c.gender) + '">' + gGlyph(c.gender) + '</i><span>' + esc(c.full_name) + '</span></a>').join('');
       });
     }
-    return { add: add, remove: remove, render: render, all: () => list };
+    function clear() { list = []; save(); }
+    return { add: add, remove: remove, clear: clear, render: render, all: () => list };
+  })();
+
+  // ===================================================================
+  // SIGN-IN
+  // The server decides everything: which routes a role may call, which
+  // fields it may read, how it may search. The page only mirrors that, so
+  // a tab the role cannot use is not offered and a withheld field is drawn
+  // as withheld.
+  // ===================================================================
+  const ROUTE_NEEDS = { inheritors: 'get_inheritors', audit: 'birth_audit' };
+  const SERVER_DOWN = 'Cannot reach the server. Check that the Flask app is still running.';
+
+  const Auth = (() => {
+    let me = null;
+    const view = $('authView'), form = $('authForm'), errBox = $('authError');
+
+    const can = (what) => !!me && me.can.indexOf(what) >= 0;
+    const canSearch = (kind) => !!me && me.search.indexOf(kind) >= 0;
+    const allows = (routeName) => !ROUTE_NEEDS[routeName] || can(ROUTE_NEEDS[routeName]);
+
+    function apply(info) {
+      me = info && info.user ? info : null;
+      document.body.dataset.auth = me ? 'in' : 'out';
+      view.hidden = !!me;
+      $('userChip').hidden = !me;
+      if (!me) { document.body.removeAttribute('data-cannot'); return; }
+      $('userName').textContent = me.user;
+      $('roleBadge').textContent = me.role;
+      $('roleBadge').dataset.role = me.role;
+      document.body.dataset.cannot = Object.keys(ROUTE_NEEDS).filter((r) => !allows(r)).join(' ');
+    }
+
+    function showError(text) { errBox.textContent = text; errBox.hidden = !text; }
+    function enter() { loadStats(); route(); }
+
+    // A request came back 401: the session ended on the server.
+    function expired() {
+      if (!me) return;
+      apply(null);
+      showError('Your session ended. Sign in again to continue.');
+      $('authPass').value = '';
+      $('authPass').focus();
+    }
+
+    async function start() {
+      let info = null;
+      try {
+        const res = await fetch('/api/session', { headers: { Accept: 'application/json' } });
+        info = await res.json();
+      } catch (e) { showError(SERVER_DOWN); }
+      apply(info);
+      if (me) enter(); else $('authUser').focus();
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = $('authSubmit');
+      const username = $('authUser').value.trim(), password = $('authPass').value;
+      if (!username || !password) { showError('Enter your user name and password.'); return; }
+      btn.classList.add('busy'); btn.disabled = true;
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ username: username, password: password })
+        });
+        const body = await res.json().catch(() => null);
+        if (!res.ok) { showError((body && body.error) || 'Sign-in failed (HTTP ' + res.status + ').'); return; }
+        $('authPass').value = '';
+        showError('');
+        apply(body);
+        enter();
+      } catch (err) {
+        showError(SERVER_DOWN);
+      } finally {
+        btn.classList.remove('busy'); btn.disabled = false;
+      }
+    });
+
+    $('signOut').addEventListener('click', async () => {
+      try {
+        await fetch('/api/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      } catch (e) { /* the reload below still clears this page */ }
+      Recent.clear();
+      location.hash = '#/';
+      location.reload();      // drops every record this page still holds in memory
+    });
+
+    return { start: start, expired: expired, canSearch: canSearch, allows: allows, signedIn: () => !!me };
   })();
 
   // ===================================================================
@@ -202,7 +293,13 @@
   }
 
   function route() {
+    if (!Auth.signedIn()) return;
     const r = parseRoute();
+    if (!Auth.allows(r.name)) {
+      toast('Your role cannot open that page.', 'error');
+      location.hash = '#/';
+      return;
+    }
     const changed = document.body.dataset.route !== r.name;
     Table.close();
     document.querySelectorAll('.view').forEach((v) => { v.hidden = v.dataset.view !== r.name; });
@@ -229,6 +326,7 @@
 
   async function loadStats() {
     const pill = $('dbStatus'), badge = $('heroBadge');
+    if (!Auth.signedIn()) return;
     try {
       const r = await api('/api/stats');
       const first = !state.stats;
@@ -239,6 +337,7 @@
       $('heroBadgeText').textContent = 'PROTOTYPE v2.0 — LIVE DATABASE';
       if (first) { countUp($('statUsers'), r.data.citizens); countUp($('statRels'), r.data.relationships); }
     } catch (err) {
+      if (err.status === 401) return;
       pill.dataset.state = badge.dataset.state = 'down';
       pill.title = err.message;
       $('dbStatusText').textContent = 'Database offline';
@@ -315,6 +414,12 @@
     }
 
     async function search(q) {
+      const kind = isDigits(q) ? (q.length === 13 ? 'nid_exact' : 'nid_prefix') : 'name';
+      if (!Auth.canSearch(kind)) {
+        seq++; cancel(key); askedQ = loadedQ = null; pickWhenLoaded = false;
+        showMessage('Your role can look up a complete 13-digit NID only.');
+        return;
+      }
       const my = ++seq;
       askedQ = q;
       const stopBusy = after(160, () => { if (my === seq) root.classList.add('busy'); });
@@ -975,8 +1080,14 @@
       panel.dataset.nid = c.nid;
       const name = c.full_name || 'Unknown';
       const initials = name.split(/\s+/).filter(Boolean).map((w) => w[0]).join('').slice(0, 2).toUpperCase() || '?';
-      const field = (label, value, cls) => '<div class="profile-field' + (cls ? ' ' + cls : '') + '">'
-        + '<span class="k">' + label + '</span><span class="v">' + esc(value || '—') + '</span></div>';
+      const held = c._withheld || [];
+      const field = (label, value, cls, key) => '<div class="profile-field' + (cls ? ' ' + cls : '') + '">'
+        + '<span class="k">' + label + '</span><span class="v">'
+        + (key && held.indexOf(key) >= 0
+          ? '<span class="withheld" title="Your role cannot read this field">' + icon('lock') + 'Restricted</span>'
+          : esc(value || '—'))
+        + '</span></div>';
+      const yearOnly = /^\d{4}$/.test(c.dob || '');
 
       panel.innerHTML = '<div class="profile-card">'
         + '<div class="profile-top"><div class="profile-avatar ' + gClass(c.gender) + '">' + esc(initials) + '</div>'
@@ -985,12 +1096,12 @@
         + esc(c.nid) + icon('copy') + '</button></div></div>'
         + '<div class="profile-grid">'
         + field('Gender', c.gender === 'M' ? 'Male' : 'Female')
-        + field('Blood Group', c.blood_group)
-        + field('Date of Birth', c.dob)
-        + field('Religion', c.religion)
-        + field('BRN', c.brn, 'full mono')
-        + field('Permanent Address', c.perm_address, 'full')
-        + field('Present Address', c.pres_address, 'full')
+        + field('Blood Group', c.blood_group, '', 'blood_group')
+        + field(yearOnly ? 'Year of Birth' : 'Date of Birth', c.dob, '', 'dob')
+        + field('Religion', c.religion, '', 'religion')
+        + field('BRN', c.brn, 'full mono', 'brn')
+        + field('Permanent Address', c.perm_address, 'full', 'perm_address')
+        + field('Present Address', c.pres_address, 'full', 'pres_address')
         + '</div>'
         + '<div class="profile-buttons">'
         + '<button type="button" class="btn-tree" data-action="tree" title="Bring the whole family tree back into view">' + icon('tree') + 'Family Tree</button>'
@@ -1573,6 +1684,5 @@
   window.addEventListener('hashchange', route);
 
   Recent.render();
-  loadStats();
-  route();
+  Auth.start();       // asks the server who is signed in, then draws the page
 })();
