@@ -1,0 +1,10 @@
+{
+  "counts": {
+    "citizens": 5130495,
+    "has_father": 4347936,
+    "has_mother": 4347936,
+    "married_to": 1466062
+  },
+  "import_seconds": 834.0,
+  "image": "neo4j:2026.06.0"
+}

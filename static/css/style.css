@@ -571,3 +571,37 @@ body.modal-open{overflow:hidden}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   .hero-particles{display:none}
 }
+
+/* ===== 11. SIGN-IN, ROLE BADGE, WITHHELD FIELDS ===== */
+body[data-auth="pending"] main,body[data-auth="out"] main,
+body[data-auth="pending"] .nav,body[data-auth="out"] .nav,
+body[data-auth="pending"] .db-status,body[data-auth="out"] .db-status{display:none}
+.auth{flex:1;display:flex;align-items:center;justify-content:center;padding:32px 18px}
+.auth-card{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px;padding:30px 28px 24px;background:var(--card);border:1px solid var(--border);border-radius:18px;box-shadow:0 8px 40px rgba(0,0,0,.45),var(--glow);animation:fadeIn .35s var(--ease)}
+.auth-mark{width:44px;height:44px;font-size:20px}
+.auth-card h1{font-size:22px;font-weight:700}
+.auth-text{font-size:13px;color:var(--muted);margin-top:-8px}
+.auth-card .btn{margin-top:4px}
+.auth-error{font-size:12.5px;color:#fca5a5;background:rgba(239,68,68,.09);border:1px solid rgba(239,68,68,.3);border-radius:10px;padding:8px 12px}
+.auth-foot{font-size:11.5px;color:var(--faint);text-align:center}
+
+.user-chip{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 6px;border:1px solid var(--border);border-radius:20px;font-size:12px;white-space:nowrap}
+body[data-auth="out"] .user-chip,body[data-auth="pending"] .user-chip{display:none}
+.db-status + .user-chip{margin-left:0}
+.role-badge{padding:2px 9px;border-radius:12px;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--accent3);background:rgba(124,106,239,.17);box-shadow:inset 0 0 0 1px rgba(124,106,239,.32)}
+.role-badge[data-role="auditor"]{color:#fcd34d;background:rgba(245,158,11,.13);box-shadow:inset 0 0 0 1px rgba(245,158,11,.32)}
+.role-badge[data-role="viewer"]{color:#93c5fd;background:rgba(59,130,246,.13);box-shadow:inset 0 0 0 1px rgba(59,130,246,.32)}
+.user-name{color:var(--text);font-weight:500;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.user-out{width:28px;height:28px;display:grid;place-items:center;border:none;border-radius:50%;background:transparent;color:var(--muted);font-size:14px;transition:color .15s,background .15s}
+.user-out:hover{color:#fff;background:rgba(255,255,255,.07)}
+
+/* pages a role may not open disappear from the navigation and the overview */
+body[data-cannot~="inheritors"] a[href^="#/inheritors"],
+body[data-cannot~="audit"] a[href^="#/audit"]{display:none}
+
+/* a field the signed-in role may not read */
+.withheld{display:inline-flex;align-items:center;gap:6px;color:var(--faint);font-style:italic;font-family:var(--font)}
+.withheld .ic{font-size:12px}
+
+@media (max-width:760px){.user-name{display:none}}
+

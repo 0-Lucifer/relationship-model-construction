@@ -1,0 +1,1 @@
+{"engine": "neo4j", "query": "RETURN 1 AS x", "client": {"n": 1000, "median_ms": 0.834, "p95_ms": 1.242, "mean_ms": 0.885, "min_ms": 0.647, "max_ms": 3.394}}

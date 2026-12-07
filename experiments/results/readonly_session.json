@@ -1,0 +1,6 @@
+{
+  "write_in_read_session": "refused",
+  "error": "ClientError: {neo4j_code: Neo.ClientError.Statement.AccessMode} {message: Writing in read access mode not allowed. Attempted write to neo4j} {gql_status: 08N03} {gql_status_",
+  "test_nodes_left_then_removed": 0,
+  "replica_counts_ok": true
+}

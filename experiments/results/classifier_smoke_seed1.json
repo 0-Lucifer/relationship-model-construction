@@ -1,0 +1,1461 @@
+{
+  "config": {
+    "seed": 1,
+    "roots": 15,
+    "cap": 10,
+    "threads": 8,
+    "tag": "smoke"
+  },
+  "app_py_sha256": "7a8a3b6644dbe0df",
+  "git_commit": "48f2e14",
+  "roots": {
+    "gen3": 15,
+    "gen4": 15,
+    "gen1": 15,
+    "gen2": 15,
+    "multi": 184
+  },
+  "pair_endpoint": {
+    "calls": 24470,
+    "seconds": 52.2,
+    "path_length_mismatch_vs_csv_bfs": 0,
+    "summary": {
+      "gen3": {
+        "named_pairs": 1140,
+        "named_correct": 1140,
+        "micro_accuracy": 1.0,
+        "macro_accuracy": 1.0,
+        "classes": 12,
+        "unnamed_pairs": 866,
+        "unnamed_correctly_left_unnamed": 866,
+        "unnamed_given_a_wrong_name": 0
+      },
+      "all": {
+        "named_pairs": 14942,
+        "named_correct": 14942,
+        "micro_accuracy": 1.0,
+        "macro_accuracy": 1.0,
+        "classes": 20,
+        "unnamed_pairs": 9528,
+        "unnamed_correctly_left_unnamed": 8472,
+        "unnamed_given_a_wrong_name": 1056
+      },
+      "gen4": {
+        "named_pairs": 1288,
+        "named_correct": 1288,
+        "micro_accuracy": 1.0,
+        "macro_accuracy": 1.0,
+        "classes": 12,
+        "unnamed_pairs": 548,
+        "unnamed_correctly_left_unnamed": 548,
+        "unnamed_given_a_wrong_name": 0
+      },
+      "gen1": {
+        "named_pairs": 664,
+        "named_correct": 664,
+        "micro_accuracy": 1.0,
+        "macro_accuracy": 1.0,
+        "classes": 9,
+        "unnamed_pairs": 588,
+        "unnamed_correctly_left_unnamed": 404,
+        "unnamed_given_a_wrong_name": 184
+      },
+      "gen2": {
+        "named_pairs": 847,
+        "named_correct": 847,
+        "micro_accuracy": 1.0,
+        "macro_accuracy": 1.0,
+        "classes": 12,
+        "unnamed_pairs": 641,
+        "unnamed_correctly_left_unnamed": 581,
+        "unnamed_given_a_wrong_name": 60
+      },
+      "multi": {
+        "named_pairs": 11003,
+        "named_correct": 11003,
+        "micro_accuracy": 1.0,
+        "macro_accuracy": 1.0,
+        "classes": 18,
+        "unnamed_pairs": 6885,
+        "unnamed_correctly_left_unnamed": 6073,
+        "unnamed_given_a_wrong_name": 812
+      }
+    },
+    "by_class": {
+      "gen3": {
+        "child": {
+          "correct": 56,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 56
+        },
+        "child_in_law": {
+          "correct": 22,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 22
+        },
+        "cousin": {
+          "correct": 296,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 296
+        },
+        "grandchild": {
+          "correct": 60,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 60
+        },
+        "grandparent": {
+          "correct": 60,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 60
+        },
+        "nephew_niece": {
+          "correct": 184,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 184
+        },
+        "parent": {
+          "correct": 56,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 56
+        },
+        "parent_in_law": {
+          "correct": 22,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 22
+        },
+        "sibling": {
+          "correct": 76,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 76
+        },
+        "sibling_in_law": {
+          "correct": 102,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 102
+        },
+        "spouse": {
+          "correct": 22,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 22
+        },
+        "uncle_aunt": {
+          "correct": 184,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 184
+        },
+        "unnamed:cousin_once_removed": {
+          "correct": 0,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 274,
+          "n": 274
+        },
+        "unnamed:grandchild_in_law": {
+          "correct": 0,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 44,
+          "n": 44
+        },
+        "unnamed:grandparent_in_law": {
+          "correct": 0,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 44,
+          "n": 44
+        },
+        "unnamed:nephew_niece_by_marriage": {
+          "correct": 0,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 202,
+          "n": 202
+        },
+        "unnamed:uncle_aunt_by_marriage": {
+          "correct": 0,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 137,
+          "n": 137
+        },
+        "unrelated": {
+          "correct": 0,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 165,
+          "n": 165
+        }
+      },
+      "all": {
+        "child": {
+          "correct": 1072,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 1072
+        },
+        "child_in_law": {
+          "correct": 379,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 379
+        },
+        "co_spouse": {
+          "correct": 420,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 420
+        },
+        "cousin": {
+          "correct": 502,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 502
+        },
+        "grandchild": {
+          "correct": 710,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 710
+        },
+        "grandparent": {
+          "correct": 710,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 710
+        },
+        "great_grandchild": {
+          "correct": 622,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 622
+        },
+        "great_grandparent": {
+          "correct": 622,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 622
+        },
+        "great_uncle_aunt": {
+          "correct": 832,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 832
+        },
+        "half_sibling": {
+          "correct": 1306,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 1306
+        },
+        "nephew_niece": {
+          "correct": 919,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 919
+        },
+        "parent": {
+          "correct": 1072,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 1072
+        },
+        "parent_in_law": {
+          "correct": 379,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 379
+        },
+        "second_cousin": {
+          "correct": 300,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 300
+        },
+        "sibling": {
+          "correct": 862,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 862
+        },
+        "sibling_in_law": {
+          "correct": 998,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 998
+        },
+        "spouse": {
+          "correct": 446,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 446
+        },
+        "step_child": {
+          "correct": 936,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 936
+        },
+        "step_parent": {
+          "correct": 936,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 936
+        },
+        "uncle_aunt": {
+          "correct": 919,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 919
+        },
+        "unnamed:co_parent_in_law": {
+          "correct": 0,
+          "wrong": 1056,
+          "missed": 0,
+          "no_name": 0,
+          "n": 1056
+        },
+        "unnamed:cousin_once_removed": {
+          "correct": 0,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 574,
+          "n": 574
+        },
+        "unnamed:grand_nephew_niece": {
+          "correct": 0,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 832,
+          "n": 832
+        },
+        "unnamed:grandchild_in_law": {
+          "correct": 0,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 389,
+          "n": 389
+        },
+        "unnamed:grandparent_in_law": {
+          "correct": 0,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 389,
+          "n": 389
+        },
+        "unnamed:nephew_niece_by_marriage": {
+          "correct": 0,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 819,
+          "n": 819
+        },
+        "unnamed:step_grandchild": {
+          "correct": 0,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 469,
+          "n": 469
+        },
+        "unnamed:step_grandparent": {
+          "correct": 0,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 469,
+          "n": 469
+        },
+        "unnamed:uncle_aunt_by_marriage": {
+          "correct": 0,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 366,
+          "n": 366
+        },
+        "unrelated": {
+          "correct": 0,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 4165,
+          "n": 4165
+        }
+      },
+      "gen4": {
+        "child": {
+          "correct": 30,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 30
+        },
+        "cousin": {
+          "correct": 206,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 206
+        },
+        "grandchild": {
+          "correct": 60,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 60
+        },
+        "grandparent": {
+          "correct": 60,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 60
+        },
+        "great_grandchild": {
+          "correct": 120,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 120
+        },
+        "great_grandparent": {
+          "correct": 120,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 120
+        },
+        "great_uncle_aunt": {
+          "correct": 150,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 150
+        },
+        "nephew_niece": {
+          "correct": 74,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 74
+        },
+        "parent": {
+          "correct": 30,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 30
+        },
+        "second_cousin": {
+          "correct": 300,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 300
+        },
+        "sibling": {
+          "correct": 64,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 64
+        },
+        "uncle_aunt": {
+          "correct": 74,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 74
+        },
+        "unnamed:cousin_once_removed": {
+          "correct": 0,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 300,
+          "n": 300
+        },
+        "unnamed:grand_nephew_niece": {
+          "correct": 0,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 150,
+          "n": 150
+        },
+        "unnamed:nephew_niece_by_marriage": {
+          "correct": 0,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 49,
+          "n": 49
+        },
+        "unnamed:uncle_aunt_by_marriage": {
+          "correct": 0,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 49,
+          "n": 49
+        }
+      },
+      "gen1": {
+        "child": {
+          "correct": 59,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 59
+        },
+        "child_in_law": {
+          "correct": 51,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 51
+        },
+        "grandchild": {
+          "correct": 102,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 102
+        },
+        "grandparent": {
+          "correct": 102,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 102
+        },
+        "great_grandchild": {
+          "correct": 106,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 106
+        },
+        "great_grandparent": {
+          "correct": 106,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 106
+        },
+        "parent": {
+          "correct": 59,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 59
+        },
+        "parent_in_law": {
+          "correct": 51,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 51
+        },
+        "spouse": {
+          "correct": 28,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 28
+        },
+        "unnamed:co_parent_in_law": {
+          "correct": 0,
+          "wrong": 184,
+          "missed": 0,
+          "no_name": 0,
+          "n": 184
+        },
+        "unnamed:grandchild_in_law": {
+          "correct": 0,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 77,
+          "n": 77
+        },
+        "unnamed:grandparent_in_law": {
+          "correct": 0,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 77,
+          "n": 77
+        },
+        "unrelated": {
+          "correct": 0,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 250,
+          "n": 250
+        }
+      },
+      "gen2": {
+        "child": {
+          "correct": 60,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 60
+        },
+        "child_in_law": {
+          "correct": 37,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 37
+        },
+        "grandchild": {
+          "correct": 33,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 33
+        },
+        "grandparent": {
+          "correct": 33,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 33
+        },
+        "great_uncle_aunt": {
+          "correct": 101,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 101
+        },
+        "nephew_niece": {
+          "correct": 94,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 94
+        },
+        "parent": {
+          "correct": 60,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 60
+        },
+        "parent_in_law": {
+          "correct": 37,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 37
+        },
+        "sibling": {
+          "correct": 112,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 112
+        },
+        "sibling_in_law": {
+          "correct": 164,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 164
+        },
+        "spouse": {
+          "correct": 22,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 22
+        },
+        "uncle_aunt": {
+          "correct": 94,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 94
+        },
+        "unnamed:co_parent_in_law": {
+          "correct": 0,
+          "wrong": 60,
+          "missed": 0,
+          "no_name": 0,
+          "n": 60
+        },
+        "unnamed:grand_nephew_niece": {
+          "correct": 0,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 101,
+          "n": 101
+        },
+        "unnamed:nephew_niece_by_marriage": {
+          "correct": 0,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 121,
+          "n": 121
+        },
+        "unnamed:uncle_aunt_by_marriage": {
+          "correct": 0,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 75,
+          "n": 75
+        },
+        "unrelated": {
+          "correct": 0,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 284,
+          "n": 284
+        }
+      },
+      "multi": {
+        "child": {
+          "correct": 867,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 867
+        },
+        "child_in_law": {
+          "correct": 269,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 269
+        },
+        "co_spouse": {
+          "correct": 420,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 420
+        },
+        "grandchild": {
+          "correct": 455,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 455
+        },
+        "grandparent": {
+          "correct": 455,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 455
+        },
+        "great_grandchild": {
+          "correct": 396,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 396
+        },
+        "great_grandparent": {
+          "correct": 396,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 396
+        },
+        "great_uncle_aunt": {
+          "correct": 581,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 581
+        },
+        "half_sibling": {
+          "correct": 1306,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 1306
+        },
+        "nephew_niece": {
+          "correct": 567,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 567
+        },
+        "parent": {
+          "correct": 867,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 867
+        },
+        "parent_in_law": {
+          "correct": 269,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 269
+        },
+        "sibling": {
+          "correct": 610,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 610
+        },
+        "sibling_in_law": {
+          "correct": 732,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 732
+        },
+        "spouse": {
+          "correct": 374,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 374
+        },
+        "step_child": {
+          "correct": 936,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 936
+        },
+        "step_parent": {
+          "correct": 936,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 936
+        },
+        "uncle_aunt": {
+          "correct": 567,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 567
+        },
+        "unnamed:co_parent_in_law": {
+          "correct": 0,
+          "wrong": 812,
+          "missed": 0,
+          "no_name": 0,
+          "n": 812
+        },
+        "unnamed:grand_nephew_niece": {
+          "correct": 0,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 581,
+          "n": 581
+        },
+        "unnamed:grandchild_in_law": {
+          "correct": 0,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 268,
+          "n": 268
+        },
+        "unnamed:grandparent_in_law": {
+          "correct": 0,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 268,
+          "n": 268
+        },
+        "unnamed:nephew_niece_by_marriage": {
+          "correct": 0,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 447,
+          "n": 447
+        },
+        "unnamed:step_grandchild": {
+          "correct": 0,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 469,
+          "n": 469
+        },
+        "unnamed:step_grandparent": {
+          "correct": 0,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 469,
+          "n": 469
+        },
+        "unnamed:uncle_aunt_by_marriage": {
+          "correct": 0,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 105,
+          "n": 105
+        },
+        "unrelated": {
+          "correct": 0,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 3466,
+          "n": 3466
+        }
+      }
+    },
+    "errors": {
+      "unnamed:co_parent_in_law -> Brother-in-law": 541,
+      "unnamed:co_parent_in_law -> Sister-in-law": 515
+    },
+    "examples": {
+      "unnamed:co_parent_in_law -> Sister-in-law": [
+        [
+          "1935118894351",
+          "1927352577297",
+          "Sister-in-law",
+          [
+            "co_parent_in_law"
+          ]
+        ],
+        [
+          "1935118894351",
+          "1934351497507",
+          "Sister-in-law",
+          [
+            "co_parent_in_law"
+          ]
+        ],
+        [
+          "1935118894351",
+          "1940333715011",
+          "Sister-in-law",
+          [
+            "co_parent_in_law"
+          ]
+        ],
+        [
+          "1935118894351",
+          "1939353177737",
+          "Sister-in-law",
+          [
+            "co_parent_in_law"
+          ]
+        ],
+        [
+          "1934426153264",
+          "1929035241978",
+          "Sister-in-law",
+          [
+            "co_parent_in_law"
+          ]
+        ]
+      ],
+      "unnamed:co_parent_in_law -> Brother-in-law": [
+        [
+          "1935118894351",
+          "1930208361480",
+          "Brother-in-law",
+          [
+            "co_parent_in_law"
+          ]
+        ],
+        [
+          "1935118894351",
+          "1939291711683",
+          "Brother-in-law",
+          [
+            "co_parent_in_law"
+          ]
+        ],
+        [
+          "1935118894351",
+          "1933109460953",
+          "Brother-in-law",
+          [
+            "co_parent_in_law"
+          ]
+        ],
+        [
+          "1935118894351",
+          "1929562910172",
+          "Brother-in-law",
+          [
+            "co_parent_in_law"
+          ]
+        ],
+        [
+          "1934426153264",
+          "1937074464113",
+          "Brother-in-law",
+          [
+            "co_parent_in_law"
+          ]
+        ]
+      ]
+    }
+  },
+  "family_tree": {
+    "trees": 244,
+    "seconds": 2.5,
+    "summary": {
+      "gen3": {
+        "named_pairs": 629,
+        "named_correct": 629,
+        "micro_accuracy": 1.0,
+        "macro_accuracy": 1.0,
+        "classes": 8,
+        "unnamed_pairs": 0,
+        "unnamed_correctly_left_unnamed": 0,
+        "unnamed_given_a_wrong_name": 0
+      },
+      "all": {
+        "named_pairs": 6820,
+        "named_correct": 6820,
+        "micro_accuracy": 1.0,
+        "macro_accuracy": 1.0,
+        "classes": 14,
+        "unnamed_pairs": 0,
+        "unnamed_correctly_left_unnamed": 0,
+        "unnamed_given_a_wrong_name": 0
+      },
+      "gen4": {
+        "named_pairs": 431,
+        "named_correct": 431,
+        "micro_accuracy": 1.0,
+        "macro_accuracy": 1.0,
+        "classes": 6,
+        "unnamed_pairs": 0,
+        "unnamed_correctly_left_unnamed": 0,
+        "unnamed_given_a_wrong_name": 0
+      },
+      "gen1": {
+        "named_pairs": 426,
+        "named_correct": 426,
+        "micro_accuracy": 1.0,
+        "macro_accuracy": 1.0,
+        "classes": 4,
+        "unnamed_pairs": 0,
+        "unnamed_correctly_left_unnamed": 0,
+        "unnamed_given_a_wrong_name": 0
+      },
+      "gen2": {
+        "named_pairs": 266,
+        "named_correct": 266,
+        "micro_accuracy": 1.0,
+        "macro_accuracy": 1.0,
+        "classes": 6,
+        "unnamed_pairs": 0,
+        "unnamed_correctly_left_unnamed": 0,
+        "unnamed_given_a_wrong_name": 0
+      },
+      "multi": {
+        "named_pairs": 5068,
+        "named_correct": 5068,
+        "micro_accuracy": 1.0,
+        "macro_accuracy": 1.0,
+        "classes": 10,
+        "unnamed_pairs": 0,
+        "unnamed_correctly_left_unnamed": 0,
+        "unnamed_given_a_wrong_name": 0
+      }
+    },
+    "by_class": {
+      "gen3": {
+        "child": {
+          "correct": 26,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 26
+        },
+        "cousin": {
+          "correct": 275,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 275
+        },
+        "grandparent": {
+          "correct": 60,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 60
+        },
+        "nephew_niece": {
+          "correct": 67,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 67
+        },
+        "parent": {
+          "correct": 30,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 30
+        },
+        "sibling": {
+          "correct": 38,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 38
+        },
+        "spouse": {
+          "correct": 11,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 11
+        },
+        "uncle_aunt": {
+          "correct": 122,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 122
+        }
+      },
+      "all": {
+        "child": {
+          "correct": 1013,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 1013
+        },
+        "co_spouse": {
+          "correct": 210,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 210
+        },
+        "cousin": {
+          "correct": 390,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 390
+        },
+        "grandchild": {
+          "correct": 802,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 802
+        },
+        "grandparent": {
+          "correct": 120,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 120
+        },
+        "great_grandchild": {
+          "correct": 1003,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 1003
+        },
+        "great_grandparent": {
+          "correct": 120,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 120
+        },
+        "half_sibling": {
+          "correct": 898,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 898
+        },
+        "nephew_niece": {
+          "correct": 997,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 997
+        },
+        "parent": {
+          "correct": 240,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 240
+        },
+        "sibling": {
+          "correct": 431,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 431
+        },
+        "spouse": {
+          "correct": 223,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 223
+        },
+        "step_parent": {
+          "correct": 177,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 177
+        },
+        "uncle_aunt": {
+          "correct": 196,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 196
+        }
+      },
+      "gen4": {
+        "cousin": {
+          "correct": 115,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 115
+        },
+        "grandparent": {
+          "correct": 60,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 60
+        },
+        "great_grandparent": {
+          "correct": 120,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 120
+        },
+        "parent": {
+          "correct": 30,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 30
+        },
+        "sibling": {
+          "correct": 32,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 32
+        },
+        "uncle_aunt": {
+          "correct": 74,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 74
+        }
+      },
+      "gen1": {
+        "child": {
+          "correct": 59,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 59
+        },
+        "grandchild": {
+          "correct": 128,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 128
+        },
+        "great_grandchild": {
+          "correct": 225,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 225
+        },
+        "spouse": {
+          "correct": 14,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 14
+        }
+      },
+      "gen2": {
+        "child": {
+          "correct": 30,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 30
+        },
+        "grandchild": {
+          "correct": 33,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 33
+        },
+        "nephew_niece": {
+          "correct": 106,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 106
+        },
+        "parent": {
+          "correct": 30,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 30
+        },
+        "sibling": {
+          "correct": 56,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 56
+        },
+        "spouse": {
+          "correct": 11,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 11
+        }
+      },
+      "multi": {
+        "child": {
+          "correct": 898,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 898
+        },
+        "co_spouse": {
+          "correct": 210,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 210
+        },
+        "grandchild": {
+          "correct": 641,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 641
+        },
+        "great_grandchild": {
+          "correct": 778,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 778
+        },
+        "half_sibling": {
+          "correct": 898,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 898
+        },
+        "nephew_niece": {
+          "correct": 824,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 824
+        },
+        "parent": {
+          "correct": 150,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 150
+        },
+        "sibling": {
+          "correct": 305,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 305
+        },
+        "spouse": {
+          "correct": 187,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 187
+        },
+        "step_parent": {
+          "correct": 177,
+          "wrong": 0,
+          "missed": 0,
+          "no_name": 0,
+          "n": 177
+        }
+      }
+    },
+    "errors": {},
+    "examples": {},
+    "membership": {
+      "expected": 6820,
+      "returned_expected": 6820
+    },
+    "missing_by_class": {},
+    "extra_by_class": {}
+  },
+  "total_seconds": 56.0
+}

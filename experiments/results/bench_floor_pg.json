@@ -1,0 +1,1 @@
+{"engine": "pg", "query": "SELECT 1 AS x", "client": {"n": 1000, "median_ms": 0.419, "p95_ms": 0.586, "mean_ms": 0.446, "min_ms": 0.31, "max_ms": 2.779}}

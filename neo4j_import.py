@@ -2,10 +2,12 @@ import csv
 import time
 from neo4j import GraphDatabase
 
+from access import load_config
+
 # neo4j database connection settings
 URI = "neo4j://localhost:7687"
 USERNAME = "neo4j"
-PASSWORD = "913913913"  # update this if your local neo4j password is different
+PASSWORD = load_config()["NEO4J_PASSWORD"]   # from the environment or instance/config.json
 DATABASE = "neo4j"      # update this if your database has a different name
 
 def import_data(csv_file="Nid_data_create.csv"):
